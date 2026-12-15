@@ -71,8 +71,7 @@ curl --header 'Accept: application/json' \
   http://localhost:3000/api/v1/admin/analytics
 ```
 
-Expected response: `401 Unauthorized`. The JSON response may match:
-
+Expected response: `401 Unauthorized`. Example JSON response:
 ```json
 {
   "statusCode": 401,
@@ -94,7 +93,7 @@ curl --fail-with-body --request POST \
   http://localhost:3000/api/v1/auth/password-reset/confirm
 ```
 
-Invalid input examples:
+Example response for invalid input (password shorter than 8 characters):
 
 ```json
 {
@@ -105,7 +104,7 @@ Invalid input examples:
 }
 ```
 
-A request with a non-JSON body is rejected with `415 Unsupported Media Type`.
+Requests with a non-JSON Content-Type are rejected with `415 Unsupported Media Type` when the endpoint requires JSON.
 
 ## Pagination
 

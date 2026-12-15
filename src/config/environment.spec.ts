@@ -22,6 +22,27 @@ describe('environment validation', () => {
     ]);
   });
 
+  it('normalizes empty, whitespace-only, and trailing-comma CORS_ORIGIN values to an empty array', () => {
+    expect(validateEnvironment({ CORS_ORIGIN: '' }).CORS_ORIGIN).toEqual([]);
+    expect(validateEnvironment({ CORS_ORIGIN: '   ' }).CORS_ORIGIN).toEqual([]);
+    expect(validateEnvironment({ CORS_ORIGIN: ' , , ' }).CORS_ORIGIN).toEqual(
+      [],
+    );
+  });
+
+  it('ignores empty segments and normalizes trailing slashes and default ports in CORS_ORIGIN', () => {
+    const env = validateEnvironment({
+      CORS_ORIGIN:
+        'https://app.example.com/, , https://app.example.com:443, http://api.example.com:80/, http://localhost:3001/',
+    });
+
+    expect(env.CORS_ORIGIN).toEqual([
+      'https://app.example.com',
+      'http://api.example.com',
+      'http://localhost:3001',
+    ]);
+  });
+
   it('rejects invalid ports with a clear message', () => {
     expect(() => validateEnvironment({ PORT: 'abc' })).toThrow(
       /PORT must be an integer between 1 and 65535/,
@@ -39,7 +60,30 @@ describe('environment validation', () => {
       /CORS_ORIGIN.*absolute http\(s\) origins/,
     );
     expect(() =>
+      validateEnvironment({ CORS_ORIGIN: 'https://app.example.com, *' }),
+    ).toThrow(/CORS_ORIGIN\.1:.*absolute http\(s\) origins/);
+    expect(() => validateEnvironment({ CORS_ORIGIN: 'not-a-url' })).toThrow(
+      /CORS_ORIGIN.*absolute http\(s\) origins/,
+    );
+    expect(() =>
+      validateEnvironment({ CORS_ORIGIN: 'app.example.com' }),
+    ).toThrow(/CORS_ORIGIN.*absolute http\(s\) origins/);
+    expect(() =>
+      validateEnvironment({ CORS_ORIGIN: 'ftp://app.example.com' }),
+    ).toThrow(/CORS_ORIGIN.*must use http or https/);
+    expect(() =>
       validateEnvironment({ CORS_ORIGIN: 'https://app.example.com/path' }),
+    ).toThrow(/bare origins/);
+    expect(() =>
+      validateEnvironment({ CORS_ORIGIN: 'https://app.example.com?foo=bar' }),
+    ).toThrow(/bare origins/);
+    expect(() =>
+      validateEnvironment({ CORS_ORIGIN: 'https://app.example.com#section' }),
+    ).toThrow(/bare origins/);
+    expect(() =>
+      validateEnvironment({
+        CORS_ORIGIN: 'https://user@app.example.com',
+      }),
     ).toThrow(/bare origins/);
     expect(() =>
       validateEnvironment({

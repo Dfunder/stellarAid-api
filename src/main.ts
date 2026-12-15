@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { validateEnvironment } from './config/environment';
@@ -16,7 +17,11 @@ async function bootstrap() {
   await app.listen(env.PORT);
 }
 
-bootstrap().catch((err) => {
-  console.error('Failed to start application', err);
+bootstrap().catch((err: unknown) => {
+  const logger = new Logger('Bootstrap');
+  logger.error(
+    'Failed to start application',
+    err instanceof Error ? err.stack : String(err),
+  );
   process.exit(1);
 });

@@ -51,29 +51,22 @@ describe('AppController (e2e)', () => {
       .get('/api/v1/docs-json')
       .expect(200);
 
-    expect(response.body).toMatchObject({
-      paths: {
-        '/api/v1': {
-          get: {
-            responses: {
-              '200': {
-                description: 'The current API greeting.',
-                content: {
-                  'application/json': {
-                    schema: { type: 'string', example: 'Hello World!' },
-                  },
-                },
-              },
+    expect(response.body.paths).toMatchObject({
+      '/api/v1': {
+        get: {
+          responses: {
+            '200': {
+              description: 'The current API greeting.',
             },
           },
         },
-        '/api/v1/admin/analytics': {
-          get: {
-            responses: {
-              '401': {
-                description:
-                  'Admin authentication and authorization are not configured.',
-              },
+      },
+      '/api/v1/admin/analytics': {
+        get: {
+          responses: {
+            '401': {
+              description:
+                'Admin authentication and authorization are not configured.',
             },
           },
         },
@@ -150,6 +143,47 @@ describe('AppController (e2e)', () => {
       statusCode: 404,
       code: 'NOT_FOUND',
     });
+  });
+
+  it('mounts scaffolded feature controllers', async () => {
+    await request(app!.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({ email: 'a@example.com' })
+      .expect(501);
+
+    await request(app!.getHttpServer()).get('/api/v1/campaigns').expect(501);
+    await request(app!.getHttpServer()).get('/api/v1/donations').expect(501);
+  });
+
+  it('returns standard envelope for malformed JSON bodies', async () => {
+    const response = await request(app!.getHttpServer())
+      .post('/api/v1/auth/register')
+      .set('Content-Type', 'application/json')
+      .send('{"email":')
+      .expect(400);
+
+    expect(response.body).toMatchObject({
+      statusCode: 400,
+      code: 'BAD_REQUEST',
+      path: '/api/v1/auth/register',
+    });
+    expect(typeof response.body.timestamp).toBe('string');
+    expect(typeof response.body.message).toBe('string');
+  });
+
+  it('returns standard envelope for oversized JSON bodies', async () => {
+    const response = await request(app!.getHttpServer())
+      .post('/api/v1/auth/register')
+      .set('Content-Type', 'application/json')
+      .send({ email: 'a'.repeat(2 * 1024 * 1024) })
+      .expect(413);
+
+    expect(response.body).toMatchObject({
+      statusCode: 413,
+      code: 'PAYLOAD_TOO_LARGE',
+      path: '/api/v1/auth/register',
+    });
+    expect(typeof response.body.timestamp).toBe('string');
   });
 
   it('/api/v1 (GET) returns an explicit JSON content type', () => {

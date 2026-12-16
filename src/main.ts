@@ -1,16 +1,13 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { configureApp } from './app.setup';
 import { validateEnvironment } from './config/environment';
 
 async function bootstrap() {
   const env = validateEnvironment();
   const app = await NestFactory.create(AppModule, { bodyParser: false });
 
-  app.enableCors({
-    origin: env.CORS_ORIGIN.length > 0 ? env.CORS_ORIGIN : false,
-    credentials: false,
-  });
-
+  configureApp(app);
   app.enableShutdownHooks();
 
   await app.listen(env.PORT);

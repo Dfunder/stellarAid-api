@@ -6,9 +6,22 @@ import { MediaModule } from './modules/media/media.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { InfraModule } from './common/infra/infra.module';
 import { VersionController } from './common/http/app-http.extras';
+import { AuthModule } from './modules/auth/auth.module';
+import { CampaignsModule } from './modules/campaigns/campaigns.module';
+import { DonationsModule } from './modules/donations/donations.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
-  imports: [AdminModule, MediaModule, AnalyticsModule, InfraModule],
+  imports: [
+    AdminModule,
+    MediaModule,
+    AnalyticsModule,
+    InfraModule,
+    AuthModule,
+    CampaignsModule,
+    DonationsModule,
+    NotificationsModule,
+  ],
   controllers: [AppController, VersionController],
   providers: [AppService],
 })

@@ -33,6 +33,14 @@ The following is a set of guidelines for contributing to this project. These are
     npm run start:dev
     ```
 
+5.  **Enable Git hooks (Husky):**
+
+    ```bash
+    npm run prepare
+    ```
+
+    This installs the pre-commit hook that runs `lint-staged` on staged files.
+
 ## Lint, Format and Test
 
 Run the linter (auto-fixes issues in place):
@@ -83,6 +91,16 @@ Run security scans:
 ```bash
 npm run security:check
 ```
+
+## Pre-commit hooks
+
+Pre-commit is configured with Husky + lint-staged (`.husky/pre-commit`).
+
+- Runs ESLint (`--fix`) and Prettier (`--write`) on staged TS/JS files.
+- Runs Prettier on staged JSON/Markdown/YAML files.
+- Keeps checks fast by scoping to staged files only.
+
+If hooks are not running, reinstall them with `npm run prepare`.
 
 ## Required Environment Variables
 

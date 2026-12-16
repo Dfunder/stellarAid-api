@@ -105,6 +105,8 @@ Copy the relevant example (for example, `cp .env.development.example .env.develo
 
 See [production concurrency guidance](./docs/concurrency.md) for container replicas, Node/PM2 process models, capacity planning, and graceful shutdown expectations. The development command remains `npm run start:dev`.
 
+For TLS termination and proxy trust (`TRUST_PROXY`), see [deployment proxy guidance](./docs/deployment-proxy.md).
+
 # 🚨 Error Responses
 
 Errors are returned by the global HTTP exception filter in a consistent envelope:

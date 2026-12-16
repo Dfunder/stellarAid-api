@@ -12,6 +12,7 @@ Startup configuration is validated by `validateEnvironment` in `src/config/envir
 - `REDIS_URL`, when set, must be a Redis URL.
 - `CORS_ORIGIN` is a comma-separated allowlist of bare `http(s)` origins. Wildcards, paths, query strings, and embedded credentials are rejected.
 - `STELLAR_NETWORK` must be `testnet` or `public`.
+- `JSON_BODY_LIMIT` and `URLENCODED_BODY_LIMIT` must be positive byte sizes (for example `1mb`, `512kb`) when set.
 - Numeric settings such as `REQUEST_TIMEOUT_MS`, `RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW_MS`, `PRISMA_SLOW_QUERY_MS`, and `REVOKED_TOKEN_RETENTION_DAYS` must be positive integers when set.
 - Boolean feature flags such as `METRICS_ENABLED` and `REDIS_ENABLED` accept only `true` or `false`.
 

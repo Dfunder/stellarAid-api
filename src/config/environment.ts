@@ -122,6 +122,14 @@ export const environmentSchema = z
     REQUEST_TIMEOUT_MS: optionalPositiveInteger('REQUEST_TIMEOUT_MS'),
     RATE_LIMIT_MAX: optionalPositiveInteger('RATE_LIMIT_MAX'),
     RATE_LIMIT_WINDOW_MS: optionalPositiveInteger('RATE_LIMIT_WINDOW_MS'),
+    JSON_BODY_LIMIT: z
+      .string()
+      .regex(/^\d+(?:b|kb|mb|gb)?$/i, 'JSON_BODY_LIMIT must be a positive byte size such as 1mb.')
+      .optional(),
+    URLENCODED_BODY_LIMIT: z
+      .string()
+      .regex(/^\d+(?:b|kb|mb|gb)?$/i, 'URLENCODED_BODY_LIMIT must be a positive byte size such as 1mb.')
+      .optional(),
     PRISMA_SLOW_QUERY_MS: optionalPositiveInteger('PRISMA_SLOW_QUERY_MS'),
     REVOKED_TOKEN_RETENTION_DAYS: optionalPositiveInteger(
       'REVOKED_TOKEN_RETENTION_DAYS',

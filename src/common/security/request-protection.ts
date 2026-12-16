@@ -29,22 +29,54 @@ export class ApiKeyGuard implements CanActivate {
   }
 }
 
-/** #1102: tiny in-memory rate limiter (RATE_LIMIT_MAX per RATE_LIMIT_WINDOW_MS per IP). Scaffold only. */
+interface RateLimitEntry {
+  count: number;
+  resetAt: number;
+}
+
+/** #1102: tiny in-memory rate limiter (RATE_LIMIT_MAX per RATE_LIMIT_WINDOW_MS per IP). */
 @Injectable()
 export class RateLimitGuard implements CanActivate {
-  private readonly hits = new Map<string, { count: number; resetAt: number }>();
+  private readonly hits = new Map<string, RateLimitEntry>();
+  private lastSweepAt = 0;
 
   canActivate(ctx: ExecutionContext): boolean {
     const max = Number(process.env.RATE_LIMIT_MAX) || 100;
     const windowMs = Number(process.env.RATE_LIMIT_WINDOW_MS) || 60000;
-    const ip: string = ctx.switchToHttp().getRequest().ip ?? 'unknown';
+    const request = ctx.switchToHttp().getRequest();
+    const ip = this.getClientIp(request);
     const now = Date.now();
+
+    this.sweep(now, windowMs);
+
     const entry = this.hits.get(ip);
     if (!entry || entry.resetAt <= now) {
       this.hits.set(ip, { count: 1, resetAt: now + windowMs });
       return true;
     }
-    if (++entry.count > max) throw new HttpException('Too many requests', HttpStatus.TOO_MANY_REQUESTS);
+
+    if (entry.count >= max) {
+      throw new HttpException('Too many requests', HttpStatus.TOO_MANY_REQUESTS);
+    }
+
+    entry.count += 1;
     return true;
+  }
+
+  private getClientIp(request: { ip?: string; socket?: { remoteAddress?: string } }): string {
+    const ip = typeof request.ip === 'string' && request.ip.trim().length > 0
+      ? request.ip.trim()
+      : request.socket?.remoteAddress?.trim();
+    return ip && ip.length > 0 ? ip : 'unknown';
+  }
+
+  private sweep(now: number, windowMs: number): void {
+    if (this.hits.size === 0) return;
+    if (now - this.lastSweepAt < windowMs && this.hits.size < 10000) return;
+
+    for (const [key, entry] of this.hits.entries()) {
+      if (entry.resetAt <= now) this.hits.delete(key);
+    }
+    this.lastSweepAt = now;
   }
 }

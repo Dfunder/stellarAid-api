@@ -54,3 +54,7 @@ Nest applications can enable shutdown hooks and add `app.enableShutdownHooks()` 
 ## Capacity
 
 Do not infer concurrency from CPU count alone. Measure memory, database pool limits, Redis capacity, downstream latency, and request payload limits under realistic load. Configure each runtime replica within database connection limits.
+
+## Rate limiting and client IPs
+
+The in-memory `RateLimitGuard` is a lightweight scaffold (not a distributed limiter). It evicts expired windows to avoid unbounded growth. For deployments behind a proxy/load balancer, configure `TRUST_PROXY` to the trusted hop count so `req.ip` reflects the real client; without it, IP-based limits may group users behind the proxy IP. For multi-replica production, prefer a shared Redis-backed limiter.

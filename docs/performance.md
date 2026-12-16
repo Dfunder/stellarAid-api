@@ -42,9 +42,11 @@ Initial implementation baseline should be captured per environment rather than t
 
 JSON and URL-encoded request bodies default to `1mb`. Override them separately
 with `JSON_BODY_LIMIT` and `URLENCODED_BODY_LIMIT`, using byte values such as
-`512kb`, `1mb`, or `1048576`. Requests over the configured limit return HTTP 413
-(`Payload Too Large`). Keep limits close to the largest legitimate request;
-raising them increases the memory available to a single request.
+`512kb`, `1mb`, or `1048576`. These values are validated at startup via the
+environment schema; invalid values fail fast with a clear configuration error.
+Requests over the configured limit return HTTP 413 (`Payload Too Large`). Keep
+limits close to the largest legitimate request; raising them increases the
+memory available to a single request.
 
 ## Database query performance
 

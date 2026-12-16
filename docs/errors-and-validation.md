@@ -31,6 +31,14 @@ Every API error includes the HTTP status, a stable machine-readable code, a huma
 
 Keep code values stable. Change or add a code deliberately and document it. Do not use localized text as a code.
 
+## Request content type
+
+For mutation requests (`POST`, `PUT`, `PATCH`) that include a body, the API requires
+an `application/json` (or `+json`) `Content-Type`. Requests with a declared JSON body
+and a missing/unsupported content type return `415 UNSUPPORTED_MEDIA_TYPE`.
+Empty-body mutations with no content type are allowed; chunked requests are treated as
+having a body and must declare a JSON content type.
+
 ## Validation conventions
 
 DTO validation decorators should contain clear, actionable messages that describe what the user must provide:

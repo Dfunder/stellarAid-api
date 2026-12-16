@@ -47,6 +47,13 @@ Check formatting with Prettier:
 npm run format
 ```
 
+Run non-mutating checks (used in CI / pre-commit):
+
+```bash
+npm run lint:check
+npm run format:check
+```
+
 Run unit tests:
 
 ```bash

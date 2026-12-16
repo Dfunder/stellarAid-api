@@ -1,6 +1,26 @@
 import { Controller, Get, Injectable, Logger, NestMiddleware } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+function readPackageMetadata(): { name: string; version: string } {
+  try {
+    const raw = readFileSync(join(process.cwd(), 'package.json'), 'utf8');
+    const parsed = JSON.parse(raw) as { name?: unknown; version?: unknown };
+    return {
+      name: typeof parsed.name === 'string' && parsed.name.length > 0 ? parsed.name : 'stellarAid-api',
+      version:
+        typeof parsed.version === 'string' && parsed.version.length > 0
+          ? parsed.version
+          : '0.0.1',
+    };
+  } catch {
+    return { name: 'stellarAid-api', version: '0.0.1' };
+  }
+}
+
+const PACKAGE_METADATA = readPackageMetadata();
 
 /** #1094: log method, URL, status and duration. No headers/bodies, so no sensitive data. */
 @Injectable()
@@ -16,14 +36,14 @@ export class RequestLoggerMiddleware implements NestMiddleware {
   }
 }
 
-/** #1096: GET /version -> name/version from npm env, with safe fallbacks. */
+/** #1096: GET /version -> package metadata as source of truth. */
 @Controller('version')
 export class VersionController {
   @Get()
   getVersion() {
     return {
-      name: process.env.npm_package_name ?? 'stellaraid-api',
-      version: process.env.npm_package_version ?? '0.0.1',
+      name: PACKAGE_METADATA.name,
+      version: PACKAGE_METADATA.version,
       environment: process.env.NODE_ENV ?? 'development',
     };
   }
@@ -37,7 +57,10 @@ export function setupSwagger(app: INestApplication): void {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-unsafe-assignment
     const { DocumentBuilder, SwaggerModule } = require('@nestjs/swagger');
-    const config = new DocumentBuilder().setTitle('StellarAid API').setVersion('0.0.1').build();
+    const config = new DocumentBuilder()
+      .setTitle('StellarAid API')
+      .setVersion(PACKAGE_METADATA.version)
+      .build();
     SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, config));
   } catch {
     new Logger('Swagger').warn('@nestjs/swagger not installed; API docs disabled');

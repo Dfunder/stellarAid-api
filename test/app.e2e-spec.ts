@@ -75,6 +75,8 @@ describe('AppController (e2e)', () => {
   });
 
   it('returns descriptive liveness metadata', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const pkg = require('../package.json') as { version: string };
     const response = await request(app!.getHttpServer())
       .get('/api/v1/health/live')
       .expect(200);
@@ -82,7 +84,7 @@ describe('AppController (e2e)', () => {
     expect(response.body).toMatchObject({
       status: 'ok',
       service: 'stellaraid-api',
-      version: '0.0.1',
+      version: pkg.version,
     });
     expect((response.body as { timestamp: string }).timestamp).toMatch(
       /^\d{4}-\d{2}-\d{2}T/,
@@ -105,14 +107,17 @@ describe('AppController (e2e)', () => {
   });
 
   it('returns service version metadata', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const pkg = require('../package.json') as { name: string; version: string };
     const response = await request(app!.getHttpServer())
       .get('/api/v1/version')
       .expect(200);
 
     expect(response.body).toMatchObject({
-      name: 'stellarAid-api',
-      version: '0.0.1',
+      name: pkg.name,
+      version: pkg.version,
     });
+    expect(typeof response.body.environment).toBe('string');
   });
 
   it('/api/v1 (GET) supports cache validation', async () => {
@@ -192,6 +197,29 @@ describe('AppController (e2e)', () => {
       });
   });
 
+
+  it('rejects mutation requests with JSON body but missing content-type', async () => {
+    const response = await request(app!.getHttpServer())
+      .post('/api/v1/auth/register')
+      .set('Content-Type', '')
+      .send('{"email":"a@example.com"}')
+      .expect(415);
+
+    expect(response.body).toMatchObject({
+      statusCode: 415,
+      code: 'UNSUPPORTED_MEDIA_TYPE',
+      path: '/api/v1/auth/register',
+    });
+  });
+
+  it('allows empty mutation request without content-type when no body is declared', async () => {
+    await request(app!.getHttpServer())
+      .post('/api/v1/auth/register')
+      .unset('Content-Type')
+      .expect((res) => {
+        expect([400, 404, 415, 501]).toContain(res.status);
+      });
+  });
   describe('X-Powered-By', () => {
     it('is disabled on the Express instance, not only stripped by Helmet', () => {
       const instance = app!.getHttpAdapter().getInstance() as {

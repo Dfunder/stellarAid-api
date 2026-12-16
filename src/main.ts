@@ -1,13 +1,9 @@
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
-import { configureApp } from './app.setup';
+import { createConfiguredApp } from './bootstrap';
 import { validateEnvironment } from './config/environment';
 
 async function bootstrap() {
   const env = validateEnvironment();
-  const app = await NestFactory.create(AppModule, { bodyParser: false });
-
-  configureApp(app);
+  const app = await createConfiguredApp();
   app.enableShutdownHooks();
 
   await app.listen(env.PORT);

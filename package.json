@@ -34,6 +34,8 @@
     "*.{json,md,yml,yaml}": [
       "prettier --write"
     ]
+    "lint:check": "eslint \"{src,apps,libs,test}/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\""
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

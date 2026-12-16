@@ -119,6 +119,12 @@ export const environmentSchema = z
     AWS_SECRET_ACCESS_KEY: nonEmptySecret('AWS_SECRET_ACCESS_KEY'),
     METRICS_ENABLED: z.enum(['true', 'false']).optional(),
     REDIS_ENABLED: z.enum(['true', 'false']).optional(),
+    TRUST_PROXY: z
+      .union([
+        z.enum(['true', 'false']),
+        z.coerce.number({ error: 'TRUST_PROXY must be "true", "false", or a non-negative integer.' }).int().min(0),
+      ])
+      .optional(),
     REQUEST_TIMEOUT_MS: optionalPositiveInteger('REQUEST_TIMEOUT_MS'),
     RATE_LIMIT_MAX: optionalPositiveInteger('RATE_LIMIT_MAX'),
     RATE_LIMIT_WINDOW_MS: optionalPositiveInteger('RATE_LIMIT_WINDOW_MS'),

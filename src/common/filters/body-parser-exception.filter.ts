@@ -1,6 +1,7 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { errorCodeForStatus } from './error-code';
+import { getRequestId } from './request-id';
 
 interface BodyParserError {
   type?: string;
@@ -43,11 +44,13 @@ export class BodyParserExceptionFilter implements ExceptionFilter {
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<Request>();
     const statusCode = getBodyParserStatus(exception.type as string);
+    const requestId = getRequestId(request, response);
 
     response.status(statusCode).json({
       statusCode,
       code: errorCodeForStatus(statusCode),
       message: exception.message ?? 'Invalid request body',
+      ...(requestId ? { requestId } : {}),
       path: request.url,
       timestamp: new Date().toISOString(),
     });

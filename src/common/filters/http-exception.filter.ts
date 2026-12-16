@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { errorCodeForStatus } from './error-code';
+import { getRequestId } from './request-id';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
@@ -33,11 +34,13 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const message = Array.isArray(responseMessage)
       ? responseMessage.join('; ')
       : String(responseMessage);
+    const requestId = getRequestId(request, response);
 
     response.status(status).json({
       statusCode: status,
       code: errorCodeForStatus(status),
       message,
+      ...(requestId ? { requestId } : {}),
       path: request.url,
       timestamp: new Date().toISOString(),
     });

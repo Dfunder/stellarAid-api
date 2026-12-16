@@ -2,17 +2,20 @@
 
 ## Error envelope
 
-Every API error includes the HTTP status, a stable machine-readable code, a human-readable message, request path, and timestamp:
+Every API error includes the HTTP status, a stable machine-readable code, a human-readable message, the request ID, request path, and timestamp:
 
 ```json
 {
   "statusCode": 400,
   "code": "BAD_REQUEST",
   "message": "Password must contain at least 8 characters.",
+  "requestId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
   "path": "/api/v1/auth/password-reset/confirm",
   "timestamp": "2026-01-01T00:00:00.000Z"
 }
 ```
+
+`requestId` matches the `X-Request-Id` response header so clients can correlate an error with server logs. If the client sends an `X-Request-Id` request header, that value is propagated and returned; otherwise the API generates one.
 
 ## Stable codes
 

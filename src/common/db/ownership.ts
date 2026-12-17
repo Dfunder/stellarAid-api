@@ -1,3 +1,5 @@
+import { NotFoundException } from '@nestjs/common';
+
 /**
  * Ownership checks only need the owner column, never the whole row. Use this
  * as the `select` of a `findUnique` so large JSON columns are not fetched:
@@ -23,6 +25,7 @@ export function assertOwner(
   userId: string,
 ): void {
   if (!isOwner(row, userId)) {
-    throw new Error('Resource not found');
+    // 404 rather than 403, so callers cannot probe which ids exist.
+    throw new NotFoundException('Resource not found');
   }
 }

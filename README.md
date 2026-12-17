@@ -87,6 +87,16 @@ The platform supports multi-asset contributions, verifiable donation trails, aut
 - Multi-chain campaign expansion
 - Ecosystem grant program
 
+## Local Development Dependencies
+
+[docker-compose.yml](./docker-compose.yml) starts development-only PostgreSQL and Redis containers with healthchecks so local startup can wait until both services are ready.
+
+```bash
+docker compose up -d
+```
+
+The default credentials, ports, and database names in the compose file are for local development only. Override them with `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, or local port settings; never reuse these defaults in production. Run `docker compose ps` to confirm both services report `healthy`.
+
 # ⚙️ Environment Configuration
 
 Configuration is read from process environment variables, with built-in defaults so the app can start without an environment file. Each environment has an example file documenting the supported variables:

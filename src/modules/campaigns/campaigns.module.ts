@@ -1,4 +1,11 @@
 import { Body, Controller, Get, Injectable, Module, NotImplementedException, Param, Post } from '@nestjs/common';
+import {
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
 /** DTO skeleton; add validation decorators when the feature is built. */
 export class CreateCampaignDto {
@@ -23,21 +30,30 @@ export class CampaignsService {
   }
 }
 
+@ApiTags('campaigns')
 @Controller('campaigns')
 export class CampaignsController {
   constructor(private readonly campaigns: CampaignsService) {}
 
   @Post()
+  @ApiOperation({ summary: 'Create a campaign' })
+  @ApiResponse({ status: 501, description: 'Campaign creation is not implemented yet.' })
+  @ApiBody({ schema: { type: 'object', properties: { title: { type: 'string' }, description: { type: 'string' }, goalAmount: { type: 'string' } }, required: ['title', 'description', 'goalAmount'] } })
   create(@Body() dto: CreateCampaignDto) {
     return this.campaigns.create(dto);
   }
 
   @Get()
+  @ApiOperation({ summary: 'List campaigns' })
+  @ApiResponse({ status: 501, description: 'Campaign listing is not implemented yet.' })
   findAll() {
     return this.campaigns.findAll();
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Get a campaign' })
+  @ApiResponse({ status: 501, description: 'Campaign lookup is not implemented yet.' })
+  @ApiParam({ name: 'id', description: 'Campaign id' })
   findOne(@Param('id') id: string) {
     return this.campaigns.findOne(id);
   }

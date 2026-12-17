@@ -154,3 +154,7 @@ Every field is always present. A field that does not apply is `null`, never omit
 | `total`          | number or `null` | Items across all pages; `null` when the endpoint does not count them.          |
 
 Clients should follow `nextOffset` and `previousOffset` rather than computing offsets themselves, and should read `hasNext` instead of inferring the end of the list from `count`. When `total` is `null`, show wording such as "more results available" rather than a page count.
+
+## Swagger availability
+
+Swagger UI (`/api/v1/docs`) and the JSON document (`/api/v1/docs-json`) are served in `development` and `test`, and **disabled by default in `production`**. Set `SWAGGER_ENABLED=true` or `false` to override.

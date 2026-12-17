@@ -65,6 +65,12 @@ Cross-origin access is denied by default. The API no longer reflects arbitrary `
 - Treat `CORS_ORIGIN` as a security control. Adding an origin grants browsers the ability to read authenticated API responses for users of that origin.
 - Verify browser access with a preflight request after changing the allowlist.
 
+## Request limits
+
+Every route is covered by a global request timeout (`REQUEST_TIMEOUT_MS`, default 30000, answers `408`) and an in-memory per-IP rate limit (`RATE_LIMIT_MAX`, default 100, per `RATE_LIMIT_WINDOW_MS`, default 60000, answers `429`). Health probes are exempt from the rate limit. Counters are per process, so the effective limit grows with the number of replicas. Behind a proxy, set `TRUST_PROXY` or all clients share one limit.
+
+`POST /api/v1/analytics/events` is unauthenticated and relies on this rate limit. Keep it internal or add authentication before exposing it publicly.
+
 ## CSRF
 
 Requests that authenticate with a bearer token in the `Authorization` header are not automatically sent by browsers, so they do not rely on ambient cookie authority. Cookie-based authentication changes that model and requires CSRF protection.

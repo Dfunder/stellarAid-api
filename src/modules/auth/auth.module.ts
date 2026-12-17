@@ -1,12 +1,21 @@
 import { Body, Controller, Injectable, Module, NotImplementedException, Post } from '@nestjs/common';
+import { IsEmail, IsNotEmpty, IsString, Matches } from 'class-validator';
 
 /** Placeholder DTOs. TODO: wallet signature / email verification flows (see README roadmap). */
 export class RegisterDto {
+  @IsEmail({}, { message: 'Enter a valid email address.' })
   email!: string;
 }
 
 export class WalletLoginDto {
+  @IsString({ message: 'Enter a valid Stellar wallet public key.' })
+  @Matches(/^G[A-Z2-7]{55}$/, {
+    message: 'Enter a valid Stellar wallet public key.',
+  })
   publicKey!: string;
+
+  @IsString({ message: 'Enter a valid wallet signature.' })
+  @IsNotEmpty({ message: 'Enter a valid wallet signature.' })
   signature!: string;
 }
 

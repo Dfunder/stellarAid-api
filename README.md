@@ -111,6 +111,9 @@ Reflects the modules mounted in [`src/app.module.ts`](./src/app.module.ts). **Im
 | — | media upload, notifications, blockchain | Planned | Services or placeholders only; no routes mounted |
 
 Swagger UI is at `/api/v1/docs`.
+## Node Version
+
+Use the Node version in [`.nvmrc`](./.nvmrc) (22, the version CI runs): `nvm use`. `package.json` requires Node 20.19 or newer.
 
 ## Local Development Dependencies
 

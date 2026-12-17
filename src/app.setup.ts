@@ -1,11 +1,13 @@
 import { INestApplication, HttpStatus, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { NextFunction, Request, Response } from 'express';
+import { apiVersionHeader } from './common/http/api-version-headers';
 import { BodyParserExceptionFilter } from './common/filters/body-parser-exception.filter';
 import { ERROR_CODES } from './common/filters/error-code';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { configureBodyParser } from './common/http/body-parser';
 import { configureSecurityHeaders } from './common/security/security-headers';
+import { CORS_POLICY } from './config/cors';
 import { validateEnvironment, type Environment } from './config/environment';
 
 function mediaType(value: string | undefined): string {
@@ -26,8 +28,8 @@ function acceptsJson(value: string | undefined): boolean {
 
 function configureCors(app: INestApplication, env: Environment): void {
   app.enableCors({
+    ...CORS_POLICY,
     origin: env.CORS_ORIGIN.length > 0 ? env.CORS_ORIGIN : false,
-    credentials: false,
   });
 }
 
@@ -48,6 +50,7 @@ export function configureApp(
 ): INestApplication {
   configureCors(app, env);
   configureTrustProxy(app);
+  app.use(apiVersionHeader);
   configureSecurityHeaders(app);
   configureBodyParser(app);
   app.use((request: Request, response: Response, next: NextFunction) => {
@@ -107,14 +110,19 @@ export function configureApp(
   app.useGlobalFilters(new HttpExceptionFilter());
   app.setGlobalPrefix('api/v1');
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('StellarAid API')
-    .setDescription('StellarAid backend API')
-    .setVersion('1.0')
-    .addBearerAuth()
-    .build();
-  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('docs', app, swaggerDocument, { useGlobalPrefix: true });
+  const swaggerEnabled = env.SWAGGER_ENABLED
+    ? env.SWAGGER_ENABLED === 'true'
+    : env.NODE_ENV !== 'production';
+  if (swaggerEnabled) {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('StellarAid API')
+      .setDescription('StellarAid backend API')
+      .setVersion('1.0')
+      .addBearerAuth()
+      .build();
+    const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('docs', app, swaggerDocument, { useGlobalPrefix: true });
+  }
 
   app.useGlobalPipes(
     new ValidationPipe({

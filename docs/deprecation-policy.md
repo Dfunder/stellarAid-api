@@ -60,3 +60,16 @@ Before merging a deprecation:
 - [ ] examples and error conventions are updated;
 - [ ] tests cover behavior through the migration window;
 - [ ] the API documentation identifies the status as deprecated.
+
+## Implementation
+
+Every `/api/v1` response carries `X-API-Version: 1`. For a deprecated route, call `setDeprecationHeaders(response, info)` from [`api-version-headers.ts`](../src/common/http/api-version-headers.ts):
+
+```http
+X-API-Version: 1
+Deprecation: @1782864000
+Sunset: Fri, 01 Jan 2027 00:00:00 GMT
+Link: </api/v2/example>; rel="successor-version"
+```
+
+`Deprecation` follows RFC 9745 (`@` plus Unix seconds). Set it when the replacement ships, and `Sunset` once the removal date is agreed.

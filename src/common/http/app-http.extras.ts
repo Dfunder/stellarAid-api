@@ -1,3 +1,4 @@
+import { ApiOkResponse } from '@nestjs/swagger';
 import { Controller, Get, Injectable, Logger, NestMiddleware } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 import { getAppIdentity } from '../../config/app-identity';
@@ -31,6 +32,16 @@ export class RequestLoggerMiddleware implements NestMiddleware {
 @Controller('version')
 export class VersionController {
   @Get()
+  @ApiOkResponse({
+    schema: {
+      type: 'object',
+      example: {
+        name: 'stellarAid-api',
+        version: '0.0.1',
+        environment: 'development',
+      },
+    },
+  })
   getVersion() {
     return getAppIdentity();
   }

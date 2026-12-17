@@ -7,6 +7,10 @@ import {
   NestMiddleware,
   NestModule,
 } from '@nestjs/common';
+import { ApiOkResponse } from '@nestjs/swagger';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { validateEnvironment } from '../../config/environment';
+import { healthSchema } from './health.schema';
 import { randomUUID } from 'crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { RequestLoggerMiddleware } from '../http/app-http.extras';
@@ -26,9 +30,23 @@ export class RequestIdMiddleware implements NestMiddleware {
 }
 
 /** #1107: liveness vs readiness. Readiness can later add DB/Redis checks. */
+@ApiTags('health')
 @Controller('health')
 export class HealthController {
   @Get('live')
+  @ApiOkResponse({
+    schema: {
+      type: 'object',
+      example: {
+        status: 'ok',
+        service: 'stellarAid-api',
+        version: '0.0.1',
+        timestamp: '2026-01-01T00:00:00.000Z',
+      },
+    },
+  })
+  @ApiOperation({ summary: 'Liveness probe' })
+  @ApiOkResponse({ schema: healthSchema() })
   live() {
     const identity = getAppIdentity();
     return {
@@ -40,6 +58,20 @@ export class HealthController {
   }
 
   @Get('ready')
+  @ApiOkResponse({
+    schema: {
+      type: 'object',
+      example: {
+        status: 'ok',
+        service: 'stellarAid-api',
+        version: '0.0.1',
+        timestamp: '2026-01-01T00:00:00.000Z',
+        checks: { database: 'not-configured', redis: 'not-configured' },
+      },
+    },
+  })
+  @ApiOperation({ summary: 'Readiness probe' })
+  @ApiOkResponse({ schema: healthSchema(['database', 'redis']) })
   ready() {
     const identity = getAppIdentity();
     return {
@@ -55,11 +87,17 @@ export class HealthController {
   }
 }
 
-/** #1106: Redis config scaffold (env-driven, no client dependency yet). */
+/** #1106: Redis config from the validated environment (no client yet). */
 @Injectable()
 export class RedisConfigService {
-  readonly url = process.env.REDIS_URL ?? 'redis://localhost:6379';
-  readonly enabled = process.env.REDIS_ENABLED === 'true';
+  readonly url: string;
+  readonly enabled: boolean;
+
+  constructor() {
+    const env = validateEnvironment();
+    this.url = env.REDIS_URL ?? 'redis://localhost:6379';
+    this.enabled = env.REDIS_ENABLED === 'true';
+  }
 }
 
 @Module({

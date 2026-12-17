@@ -42,8 +42,6 @@ function configureTrustProxy(app: INestApplication): void {
   instance.set?.('trust proxy', TRUST_PROXY === 'true' ? 1 : TRUST_PROXY);
 }
 
-export function configureApp(app: INestApplication): INestApplication {
-  configureCors(app);
 export function configureApp(
   app: INestApplication,
   env: Environment = validateEnvironment(),

@@ -84,7 +84,7 @@ describe('AppController (e2e)', () => {
 
     expect(response.body).toMatchObject({
       status: 'ok',
-      service: 'stellaraid-api',
+      service: 'stellarAid-api',
       version: pkg.version,
     });
     expect((response.body as { timestamp: string }).timestamp).toMatch(
@@ -99,7 +99,7 @@ describe('AppController (e2e)', () => {
 
     expect(response.body).toMatchObject({
       status: 'ok',
-      service: 'stellaraid-api',
+      service: 'stellarAid-api',
       checks: {
         database: 'not-configured',
         redis: 'not-configured',

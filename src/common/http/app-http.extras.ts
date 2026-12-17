@@ -1,25 +1,6 @@
 import { Controller, Get, Injectable, Logger, NestMiddleware } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
-function readPackageMetadata(): { name: string; version: string } {
-  try {
-    const raw = readFileSync(join(process.cwd(), 'package.json'), 'utf8');
-    const parsed = JSON.parse(raw) as { name?: unknown; version?: unknown };
-    return {
-      name: typeof parsed.name === 'string' && parsed.name.length > 0 ? parsed.name : 'stellarAid-api',
-      version:
-        typeof parsed.version === 'string' && parsed.version.length > 0
-          ? parsed.version
-          : '0.0.1',
-    };
-  } catch {
-    return { name: 'stellarAid-api', version: '0.0.1' };
-  }
-}
-
-const PACKAGE_METADATA = readPackageMetadata();
+import { getAppIdentity } from '../../config/app-identity';
 
 /** #1094: log method, URL, status and duration. No headers/bodies, so no sensitive data. */
 @Injectable()
@@ -40,6 +21,7 @@ export class RequestLoggerMiddleware implements NestMiddleware {
 export class VersionController {
   @Get()
   getVersion() {
+    return getAppIdentity();
     return {
       name: PACKAGE_METADATA.name,
       version: PACKAGE_METADATA.version,

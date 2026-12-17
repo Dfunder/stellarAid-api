@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Injectable, Module, NotImplementedException, Post } from '@nestjs/common';
+import { ApiNotImplementedResponse } from '@nestjs/swagger';
 
 /** Typed DTO placeholder for a future on-chain donation. */
 export class CreateDonationDto {
@@ -23,11 +24,13 @@ export class DonationsController {
   constructor(private readonly donations: DonationsService) {}
 
   @Post()
+  @ApiNotImplementedResponse({ description: 'Donation tracking is not implemented yet.' })
   create(@Body() dto: CreateDonationDto) {
     return this.donations.create(dto);
   }
 
   @Get()
+  @ApiNotImplementedResponse({ description: 'Donation listing is not implemented yet.' })
   findAll() {
     return this.donations.findAll();
   }

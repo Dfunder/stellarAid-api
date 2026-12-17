@@ -30,7 +30,18 @@ export class RequestLoggerMiddleware implements NestMiddleware {
   use(req: Request, res: Response, next: NextFunction): void {
     const start = Date.now();
     res.on('finish', () => {
-      this.logger.log(`${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - start}ms`);
+      // The query string is dropped because it can carry tokens.
+      const path = req.originalUrl.split('?', 1)[0];
+      const header = req.headers['x-request-id'];
+      // Client-supplied, so keep only safe characters.
+      const requestId =
+        typeof header === 'string'
+          ? header.replace(/[^\w.:-]/g, '').slice(0, 128)
+          : '';
+      this.logger.log(
+        `${req.method} ${path} ${res.statusCode} ${Date.now() - start}ms` +
+          (requestId ? ` requestId=${requestId}` : ''),
+      );
     });
     next();
   }

@@ -14,6 +14,8 @@
     "start:prod": "node dist/main",
     "db:migrate": "node scripts/prisma-command.js migrate deploy",
     "db:seed": "node scripts/prisma-command.js db seed",
+    "prisma:migrate": "node scripts/prisma-command.js migrate deploy",
+    "prisma:seed": "node scripts/prisma-command.js db seed",
     "perf:smoke": "node scripts/perf-smoke.js",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "security:audit": "npm audit --audit-level=high --omit=dev",
@@ -24,6 +26,8 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
+    "lint:check": "eslint \"{src,apps,libs,test}/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
     "prepare": "husky"
   },
   "lint-staged": {
@@ -34,8 +38,6 @@
     "*.{json,md,yml,yaml}": [
       "prettier --write"
     ]
-    "lint:check": "eslint \"{src,apps,libs,test}/**/*.ts\"",
-    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\""
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

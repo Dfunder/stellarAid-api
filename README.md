@@ -190,6 +190,7 @@ DATABASE_URL="postgresql://user:password@localhost:5432/stellaraid" npm run db:m
 DATABASE_URL="postgresql://user:password@localhost:5432/stellaraid" npm run db:seed
 ```
 
+`prisma:migrate` and `prisma:seed` are aliases for the two commands above.
 `db:migrate` runs `prisma migrate deploy`; `db:seed` runs the configured seed
 entry point. Both commands fail with a clear message if `DATABASE_URL` or the
 local Prisma CLI is missing. The seed entry point is a no-op until domain seed

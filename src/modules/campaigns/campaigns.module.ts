@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Injectable, Module, NotImplementedException, Param, Post } from '@nestjs/common';
+import { ApiNotImplementedResponse } from '@nestjs/swagger';
 
 /** DTO skeleton; add validation decorators when the feature is built. */
 export class CreateCampaignDto {
@@ -28,16 +29,19 @@ export class CampaignsController {
   constructor(private readonly campaigns: CampaignsService) {}
 
   @Post()
+  @ApiNotImplementedResponse({ description: 'Campaign creation is not implemented yet.' })
   create(@Body() dto: CreateCampaignDto) {
     return this.campaigns.create(dto);
   }
 
   @Get()
+  @ApiNotImplementedResponse({ description: 'Campaign listing is not implemented yet.' })
   findAll() {
     return this.campaigns.findAll();
   }
 
   @Get(':id')
+  @ApiNotImplementedResponse({ description: 'Campaign lookup is not implemented yet.' })
   findOne(@Param('id') id: string) {
     return this.campaigns.findOne(id);
   }

@@ -37,4 +37,9 @@ export default tseslint.config(
       "prettier/prettier": ["error", { endOfLine: "auto" }],
     },
   },
+  {
+    // Use the Nest Logger: console output bypasses structured logging.
+    files: ['src/**/*.ts'],
+    rules: { 'no-console': 'error' },
+  },
 );

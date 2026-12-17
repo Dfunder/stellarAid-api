@@ -157,3 +157,7 @@ Before submitting a pull request, please ensure the following:
 ## Good First Issues
 
 If you're new to the project and looking for a place to start, check out the issues tagged with `good first issue`.
+
+## Node version
+
+Use the Node version in [`.nvmrc`](./.nvmrc) (22, the version CI runs): `nvm use`. `package.json` requires Node 20.19 or newer.

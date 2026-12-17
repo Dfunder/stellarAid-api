@@ -87,6 +87,10 @@ The platform supports multi-asset contributions, verifiable donation trails, aut
 - Multi-chain campaign expansion
 - Ecosystem grant program
 
+## Node Version
+
+Use the Node version in [`.nvmrc`](./.nvmrc) (22, the version CI runs): `nvm use`. `package.json` requires Node 20.19 or newer.
+
 ## Local Development Dependencies
 
 [docker-compose.yml](./docker-compose.yml) starts development-only PostgreSQL and Redis containers with healthchecks so local startup can wait until both services are ready.

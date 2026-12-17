@@ -117,6 +117,7 @@ export const environmentSchema = z
     SENDGRID_API_KEY: nonEmptySecret('SENDGRID_API_KEY'),
     AWS_ACCESS_KEY_ID: nonEmptySecret('AWS_ACCESS_KEY_ID'),
     AWS_SECRET_ACCESS_KEY: nonEmptySecret('AWS_SECRET_ACCESS_KEY'),
+    SWAGGER_ENABLED: z.enum(['true', 'false']).optional(),
     METRICS_ENABLED: z.enum(['true', 'false']).optional(),
     REDIS_ENABLED: z.enum(['true', 'false']).optional(),
     SECURITY_HEADERS_ENABLED: z.enum(['true', 'false']).optional(),

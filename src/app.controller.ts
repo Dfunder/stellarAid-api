@@ -21,7 +21,7 @@ export class AppController {
   getHello(
     @Req() request?: ExpressRequest,
     @Res({ passthrough: true }) response?: ExpressResponse,
-  ): HelloResponse | void {
+  ): HelloResponse | undefined {
     const greeting = this.appService.getHello();
     if (!request || !response) return greeting;
 
@@ -43,6 +43,6 @@ export class AppController {
     }
 
     response.status(200).json(greeting);
-    return;
+    return undefined;
   }
 }

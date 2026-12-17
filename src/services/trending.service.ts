@@ -1,3 +1,5 @@
+import { validateEnvironment } from '../config/environment';
+
 const HOUR_MS = 60 * 60 * 1000;
 
 export const DEFAULT_TRENDING_DECAY_RATE_PER_HOUR = Math.LN2 / 24;
@@ -8,16 +10,10 @@ export interface TrendingScoreState {
 }
 
 function configuredDecayRate(): number {
-  const value = process.env.TRENDING_DECAY_RATE_PER_HOUR;
-  if (value === undefined) return DEFAULT_TRENDING_DECAY_RATE_PER_HOUR;
-
-  const decayRate = Number(value);
-  if (!Number.isFinite(decayRate) || decayRate < 0) {
-    throw new RangeError(
-      'TRENDING_DECAY_RATE_PER_HOUR must be a finite, non-negative number.',
-    );
-  }
-  return decayRate;
+  return (
+    validateEnvironment().TRENDING_DECAY_RATE_PER_HOUR ??
+    DEFAULT_TRENDING_DECAY_RATE_PER_HOUR
+  );
 }
 
 export class TrendingService {

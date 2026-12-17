@@ -51,6 +51,8 @@ function configureTrustProxy(app: INestApplication): void {
   }
 }
 
+export function configureApp(app: INestApplication): INestApplication {
+  configureCors(app);
 export function configureApp(
   app: INestApplication,
   env: Environment = validateEnvironment(),

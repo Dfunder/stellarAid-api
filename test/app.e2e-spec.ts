@@ -3,7 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src';
-import { configureApp } from './../src/app.setup';
+import { createConfiguredApp } from './../src/bootstrap';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App> | undefined;
@@ -13,8 +13,9 @@ describe('AppController (e2e)', () => {
       imports: [AppModule],
     }).compile();
 
-    app = moduleFixture.createNestApplication({ bodyParser: false });
-    configureApp(app);
+    app = await createConfiguredApp(() =>
+      moduleFixture.createNestApplication({ bodyParser: false }),
+    );
     await app.init();
   });
 

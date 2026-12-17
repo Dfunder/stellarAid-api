@@ -22,5 +22,10 @@ export class VersionController {
   @Get()
   getVersion() {
     return getAppIdentity();
+    return {
+      name: PACKAGE_METADATA.name,
+      version: PACKAGE_METADATA.version,
+      environment: process.env.NODE_ENV ?? 'development',
+    };
   }
 }

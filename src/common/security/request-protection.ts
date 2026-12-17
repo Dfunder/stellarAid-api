@@ -44,6 +44,10 @@ export class RateLimitGuard implements CanActivate {
     const max = Number(process.env.RATE_LIMIT_MAX) || 100;
     const windowMs = Number(process.env.RATE_LIMIT_WINDOW_MS) || 60000;
     const request = ctx.switchToHttp().getRequest();
+    // Orchestrator probes must not be throttled.
+    if (typeof request.path === 'string' && request.path.includes('/health/')) {
+      return true;
+    }
     const ip = this.getClientIp(request);
     const now = Date.now();
 

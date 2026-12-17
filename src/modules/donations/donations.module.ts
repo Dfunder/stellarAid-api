@@ -1,4 +1,10 @@
 import { Body, Controller, Get, Injectable, Module, NotImplementedException, Post } from '@nestjs/common';
+import {
+  ApiBody,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
 /** Typed DTO placeholder for a future on-chain donation. */
 export class CreateDonationDto {
@@ -18,16 +24,22 @@ export class DonationsService {
   }
 }
 
+@ApiTags('donations')
 @Controller('donations')
 export class DonationsController {
   constructor(private readonly donations: DonationsService) {}
 
   @Post()
+  @ApiOperation({ summary: 'Create a donation' })
+  @ApiResponse({ status: 501, description: 'Donation tracking is not implemented yet.' })
+  @ApiBody({ schema: { type: 'object', properties: { campaignId: { type: 'string' }, amount: { type: 'string' }, assetCode: { type: 'string' } }, required: ['campaignId', 'amount'] } })
   create(@Body() dto: CreateDonationDto) {
     return this.donations.create(dto);
   }
 
   @Get()
+  @ApiOperation({ summary: 'List donations' })
+  @ApiResponse({ status: 501, description: 'Donation listing is not implemented yet.' })
   findAll() {
     return this.donations.findAll();
   }

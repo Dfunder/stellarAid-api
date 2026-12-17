@@ -32,23 +32,14 @@ function configureCors(app: INestApplication, env: Environment): void {
 }
 
 function configureTrustProxy(app: INestApplication): void {
-  const raw = process.env.TRUST_PROXY?.trim().toLowerCase();
-  if (!raw || raw === 'false') return;
+  const { TRUST_PROXY } = validateEnvironment();
+  if (TRUST_PROXY === undefined || TRUST_PROXY === 'false') return;
 
   const instance = app.getHttpAdapter().getInstance() as {
     set?: (setting: string, value: unknown) => unknown;
   };
-  if (typeof instance.set !== 'function') return;
-
-  if (raw === 'true') {
-    instance.set('trust proxy', 1);
-    return;
-  }
-
-  const hops = Number(raw);
-  if (Number.isInteger(hops) && hops >= 0) {
-    instance.set('trust proxy', hops);
-  }
+  // "true" trusts exactly one hop rather than every X-Forwarded-For entry.
+  instance.set?.('trust proxy', TRUST_PROXY === 'true' ? 1 : TRUST_PROXY);
 }
 
 export function configureApp(app: INestApplication): INestApplication {

@@ -2,7 +2,9 @@ const { spawnSync } = require('node:child_process');
 
 const command = process.argv.slice(2);
 if (command.length === 0) {
-  console.error('Specify a Prisma command to run.');
+  console.error(
+    'Specify a Prisma command to run. Use "npm run db:migrate" or "npm run db:seed".',
+  );
   process.exit(1);
 }
 
@@ -18,7 +20,7 @@ try {
   prismaCli = require.resolve('prisma/build/index.js');
 } catch {
   console.error(
-    'Prisma CLI is not installed. Install it with "npm install --save-dev prisma" before running this command.',
+    'Prisma CLI is not installed. Install it with "npm install --save-dev prisma" before running "npm run db:migrate" or "npm run db:seed".',
   );
   process.exit(1);
 }

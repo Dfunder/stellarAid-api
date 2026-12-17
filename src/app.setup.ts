@@ -6,7 +6,7 @@ import { ERROR_CODES } from './common/filters/error-code';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { configureBodyParser } from './common/http/body-parser';
 import { configureSecurityHeaders } from './common/security/security-headers';
-import { validateEnvironment } from './config/environment';
+import { validateEnvironment, type Environment } from './config/environment';
 
 function mediaType(value: string | undefined): string {
   return (value?.split(';', 1)[0] ?? '').trim().toLowerCase();
@@ -24,8 +24,7 @@ function acceptsJson(value: string | undefined): boolean {
   });
 }
 
-function configureCors(app: INestApplication): void {
-  const env = validateEnvironment();
+function configureCors(app: INestApplication, env: Environment): void {
   app.enableCors({
     origin: env.CORS_ORIGIN.length > 0 ? env.CORS_ORIGIN : false,
     credentials: false,
@@ -33,27 +32,23 @@ function configureCors(app: INestApplication): void {
 }
 
 function configureTrustProxy(app: INestApplication): void {
-  const raw = process.env.TRUST_PROXY?.trim().toLowerCase();
-  if (!raw || raw === 'false') return;
+  const { TRUST_PROXY } = validateEnvironment();
+  if (TRUST_PROXY === undefined || TRUST_PROXY === 'false') return;
 
   const instance = app.getHttpAdapter().getInstance() as {
     set?: (setting: string, value: unknown) => unknown;
   };
-  if (typeof instance.set !== 'function') return;
-
-  if (raw === 'true') {
-    instance.set('trust proxy', 1);
-    return;
-  }
-
-  const hops = Number(raw);
-  if (Number.isInteger(hops) && hops >= 0) {
-    instance.set('trust proxy', hops);
-  }
+  // "true" trusts exactly one hop rather than every X-Forwarded-For entry.
+  instance.set?.('trust proxy', TRUST_PROXY === 'true' ? 1 : TRUST_PROXY);
 }
 
 export function configureApp(app: INestApplication): INestApplication {
   configureCors(app);
+export function configureApp(
+  app: INestApplication,
+  env: Environment = validateEnvironment(),
+): INestApplication {
+  configureCors(app, env);
   configureTrustProxy(app);
   configureSecurityHeaders(app);
   configureBodyParser(app);

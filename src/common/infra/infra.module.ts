@@ -10,6 +10,7 @@ import {
 import { randomUUID } from 'crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { RequestLoggerMiddleware } from '../http/app-http.extras';
+import { getAppIdentity } from '../../config/app-identity';
 
 /** #1108: propagate or generate X-Request-Id and echo it on the response. */
 @Injectable()
@@ -29,20 +30,22 @@ export class RequestIdMiddleware implements NestMiddleware {
 export class HealthController {
   @Get('live')
   live() {
+    const identity = getAppIdentity();
     return {
       status: 'ok',
-      service: 'stellaraid-api',
-      version: process.env.npm_package_version ?? '0.0.1',
+      service: identity.name,
+      version: identity.version,
       timestamp: new Date().toISOString(),
     };
   }
 
   @Get('ready')
   ready() {
+    const identity = getAppIdentity();
     return {
       status: 'ok',
-      service: 'stellaraid-api',
-      version: process.env.npm_package_version ?? '0.0.1',
+      service: identity.name,
+      version: identity.version,
       timestamp: new Date().toISOString(),
       checks: {
         database: 'not-configured',

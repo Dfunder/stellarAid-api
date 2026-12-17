@@ -1,3 +1,5 @@
+import type { PageMeta } from '../pagination/paginate';
+
 /** #1104: shared API response/error envelopes. */
 export interface ApiMeta {
   requestId?: string;
@@ -19,30 +21,16 @@ export interface ApiErrorBody {
 
 export type ApiResponse<T> = ApiSuccess<T> | ApiErrorBody;
 
-/** #1103: pagination query/response primitives. */
+/**
+ * #1103: pagination now lives in `common/pagination/paginate`.
+ *
+ * @deprecated import from `../pagination/paginate` instead.
+ */
+export {
+  buildPageMeta,
+  normalizePageQuery,
+  DEFAULT_PAGE_SIZE as DEFAULT_LIMIT,
+  MAX_PAGE_SIZE as MAX_LIMIT,
+} from '../pagination/paginate';
+export type { PageMeta, PageQuery } from '../pagination/paginate';
 export const DEFAULT_PAGE = 1;
-export const DEFAULT_LIMIT = 20;
-export const MAX_LIMIT = 100;
-
-export interface PageQuery {
-  page?: number;
-  limit?: number;
-}
-
-export interface PageMeta {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
-
-/** Clamp untrusted page/limit input to safe values. */
-export function normalizePageQuery(q: PageQuery = {}): { page: number; limit: number; skip: number } {
-  const page = Math.max(DEFAULT_PAGE, Math.floor(Number(q.page)) || DEFAULT_PAGE);
-  const limit = Math.min(MAX_LIMIT, Math.max(1, Math.floor(Number(q.limit)) || DEFAULT_LIMIT));
-  return { page, limit, skip: (page - 1) * limit };
-}
-
-export function buildPageMeta(total: number, page: number, limit: number): PageMeta {
-  return { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) };
-}

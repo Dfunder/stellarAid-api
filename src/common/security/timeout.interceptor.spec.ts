@@ -3,7 +3,7 @@ import {
   ExecutionContext,
   RequestTimeoutException,
 } from '@nestjs/common';
-import { firstValueFrom, NEVER, of } from 'rxjs';
+import { firstValueFrom, NEVER, of, throwError } from 'rxjs';
 import { TimeoutInterceptor } from './request-protection';
 
 const context = {} as ExecutionContext;
@@ -31,5 +31,14 @@ describe('TimeoutInterceptor', () => {
     await expect(
       firstValueFrom(new TimeoutInterceptor().intercept(context, next)),
     ).resolves.toBe('ok');
+  });
+
+  it('passes a non-timeout error through unchanged', async () => {
+    const error = new Error('boom');
+    const next: CallHandler = { handle: () => throwError(() => error) };
+
+    await expect(
+      firstValueFrom(new TimeoutInterceptor().intercept(context, next)),
+    ).rejects.toBe(error);
   });
 });

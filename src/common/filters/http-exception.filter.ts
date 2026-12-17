@@ -6,6 +6,10 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
+import {
+  BodyParserExceptionFilter,
+  isBodyParserError,
+} from './body-parser-exception.filter';
 import { errorCodeForStatus } from './error-code';
 import { getRequestId } from './request-id';
 
@@ -69,6 +73,12 @@ function normalizeValidationDetails(value: unknown): ValidationDetail[] | undefi
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
+    // This catch-all runs first, so hand body-parser errors (e.g. 413) on.
+    if (isBodyParserError(exception)) {
+      new BodyParserExceptionFilter().catch(exception, host);
+      return;
+    }
+
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<Request>();

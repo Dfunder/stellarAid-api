@@ -87,6 +87,31 @@ The platform supports multi-asset contributions, verifiable donation trails, aut
 - Multi-chain campaign expansion
 - Ecosystem grant program
 
+## Endpoint Status
+
+Reflects the modules mounted in [`src/app.module.ts`](./src/app.module.ts). **Implemented** returns real data, **Stubbed** is mounted without the feature behind it, **Planned** is not reachable. Update this table when a module is wired in.
+
+| Method | Path | Status | Notes |
+|---|---|---|---|
+| GET | `/api/v1` | Implemented | Greeting |
+| GET | `/api/v1/version` | Implemented | Package name, version, environment |
+| GET | `/api/v1/health/live` | Implemented | Liveness |
+| GET | `/api/v1/health/ready` | Stubbed | Always `ok`; database and Redis are `not-configured` |
+| POST | `/api/v1/auth/register` | Stubbed | 501 |
+| POST | `/api/v1/auth/wallet-login` | Stubbed | 501 |
+| POST | `/api/v1/campaigns` | Stubbed | 501 |
+| GET | `/api/v1/campaigns` | Stubbed | 501 |
+| GET | `/api/v1/campaigns/:id` | Stubbed | 501 |
+| POST | `/api/v1/donations` | Stubbed | 501 |
+| GET | `/api/v1/donations` | Stubbed | 501 |
+| POST | `/api/v1/analytics/events` | Stubbed | Validates input; 503 unless an event store is configured |
+| GET | `/api/v1/admin/analytics` | Stubbed | Always 401; no admin authentication yet |
+| POST | `/api/v1/auth/password-reset/confirm` | Planned | Controller exists but no module mounts it |
+| GET | `/api/v1/metrics` | Planned | `MetricsModule` is not imported by `AppModule` |
+| — | media upload, notifications, blockchain | Planned | Services or placeholders only; no routes mounted |
+
+Swagger UI is at `/api/v1/docs`.
+
 ## Local Development Dependencies
 
 [docker-compose.yml](./docker-compose.yml) starts development-only PostgreSQL and Redis containers with healthchecks so local startup can wait until both services are ready.

@@ -17,3 +17,35 @@ describe('search-query', () => {
     expect(withTiebreaker(once)).toEqual(once);
   });
 });
+
+describe('search-query edge cases', () => {
+  it.each([
+    [0, 0],
+    [0.9, 0],
+    [25.7, 25],
+    [MAX_SEARCH_OFFSET, MAX_SEARCH_OFFSET],
+    [MAX_SEARCH_OFFSET + 1, MAX_SEARCH_OFFSET],
+    [Number.POSITIVE_INFINITY, 0],
+    [Number.NEGATIVE_INFINITY, 0],
+  ])('clamps %p to %p', (input, expected) => {
+    expect(clampOffset(input)).toBe(expected);
+  });
+
+  it('orders by the tiebreaker alone when nothing else is given', () => {
+    expect(withTiebreaker([])).toEqual([{ id: 'asc' }]);
+  });
+
+  it('keeps the direction of an existing tiebreaker', () => {
+    expect(withTiebreaker([{ id: 'desc' }])).toEqual([{ id: 'desc' }]);
+  });
+
+  it('accepts a custom column and does not mutate the input', () => {
+    const orderBy: Array<Record<string, 'asc' | 'desc'>> = [{ name: 'asc' }];
+
+    expect(withTiebreaker(orderBy, 'slug')).toEqual([
+      { name: 'asc' },
+      { slug: 'asc' },
+    ]);
+    expect(orderBy).toEqual([{ name: 'asc' }]);
+  });
+});

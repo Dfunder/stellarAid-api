@@ -68,3 +68,7 @@ Guidelines:
 - use `whitelist: true` and `forbidNonWhitelisted: true` through the global validation pipe;
 - return `400 BAD_REQUEST` for validation failures;
 - keep stable JSON keys and HTTP statuses separate from localized text.
+
+## Ownership checks
+
+[`assertOwner`](../src/common/db/ownership.ts) answers both a missing row and another user's row with **404** `Resource not found`, never 403, so callers cannot probe which ids exist. Use 403 only where the caller may already know the resource exists but lacks a role.

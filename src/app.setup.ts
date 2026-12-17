@@ -6,6 +6,7 @@ import { ERROR_CODES } from './common/filters/error-code';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { configureBodyParser } from './common/http/body-parser';
 import { configureSecurityHeaders } from './common/security/security-headers';
+import { CORS_POLICY } from './config/cors';
 import { validateEnvironment, type Environment } from './config/environment';
 
 function mediaType(value: string | undefined): string {
@@ -26,8 +27,8 @@ function acceptsJson(value: string | undefined): boolean {
 
 function configureCors(app: INestApplication, env: Environment): void {
   app.enableCors({
+    ...CORS_POLICY,
     origin: env.CORS_ORIGIN.length > 0 ? env.CORS_ORIGIN : false,
-    credentials: false,
   });
 }
 

@@ -192,3 +192,15 @@ User-supplied file names are untrusted content too. Generate server-side storage
 - [OWASP Input Validation Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html)
 - [OWASP CSV Injection](https://owasp.org/www-community/attacks/CSV_Injection)
 - [RFC 8725: JSON Web Token Best Current Practices](https://datatracker.ietf.org/doc/html/rfc8725)
+
+## CORS policy
+
+Origins come from `CORS_ORIGIN`; when unset, cross-origin requests are denied. The rest of the policy is fixed in [`src/config/cors.ts`](../src/config/cors.ts): methods `GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS`; request headers `Accept, Authorization, Content-Type, If-None-Match, X-API-Key, X-Request-Id`; exposed response headers `ETag, X-Request-Id`; preflight cache 600 seconds; no credentials.
+
+Verify a preflight with `CORS_ORIGIN=http://localhost:3001`:
+
+```bash
+curl -i -X OPTIONS http://localhost:3000/api/v1 -H 'Origin: http://localhost:3001' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type,x-request-id'
+```
+
+Expect `204` with the `Access-Control-Allow-*` headers above.

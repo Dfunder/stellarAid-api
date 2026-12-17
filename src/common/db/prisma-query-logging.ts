@@ -1,3 +1,5 @@
+import { Logger } from '@nestjs/common';
+
 export interface PrismaQueryEvent {
     query: string;
     params: string;
@@ -35,7 +37,9 @@ export function attachPrismaQueryLogging(
 
     const slowQueryMs =
         options.slowQueryMs ?? resolveSlowQueryMs(process.env.PRISMA_SLOW_QUERY_MS);
-    const logger = options.logger ?? console.warn;
+    const nestLogger = new Logger('Prisma');
+    const logger =
+        options.logger ?? ((message: string) => nestLogger.warn(message));
 
     client.$on('query', (event) => {
         if (event.duration < slowQueryMs) return;

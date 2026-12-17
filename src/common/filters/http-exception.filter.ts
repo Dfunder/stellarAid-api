@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { errorCodeForStatus } from './error-code';
+import { getRequestId } from './request-id';
 
 interface ValidationDetail {
   field?: string;
@@ -90,6 +91,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const message = Array.isArray(responseMessage)
       ? responseMessage.join('; ')
       : String(responseMessage);
+    const requestId = getRequestId(request, response);
     const details =
       status === HttpStatus.BAD_REQUEST
         ? normalizeValidationDetails(responseMessage)
@@ -99,6 +101,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       statusCode: status,
       code: errorCodeForStatus(status),
       message,
+      ...(requestId ? { requestId } : {}),
       ...(details ? { details } : {}),
       path: request.url,
       timestamp: new Date().toISOString(),

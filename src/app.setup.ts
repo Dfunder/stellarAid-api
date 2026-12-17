@@ -32,8 +32,6 @@ function configureCors(app: INestApplication): void {
   });
 }
 
-export function configureApp(app: INestApplication): INestApplication {
-  configureCors(app);
 function configureTrustProxy(app: INestApplication): void {
   const raw = process.env.TRUST_PROXY?.trim().toLowerCase();
   if (!raw || raw === 'false') return;
@@ -55,6 +53,7 @@ function configureTrustProxy(app: INestApplication): void {
 }
 
 export function configureApp(app: INestApplication): INestApplication {
+  configureCors(app);
   configureTrustProxy(app);
   configureSecurityHeaders(app);
   configureBodyParser(app);

@@ -119,6 +119,7 @@ export const environmentSchema = z
     AWS_SECRET_ACCESS_KEY: nonEmptySecret('AWS_SECRET_ACCESS_KEY'),
     METRICS_ENABLED: z.enum(['true', 'false']).optional(),
     REDIS_ENABLED: z.enum(['true', 'false']).optional(),
+    SECURITY_HEADERS_ENABLED: z.enum(['true', 'false']).optional(),
     TRUST_PROXY: z
       .union([
         z.enum(['true', 'false']),

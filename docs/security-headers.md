@@ -31,3 +31,7 @@ curl --silent --head --header 'Accept: application/json' http://localhost:3000/a
 ```
 
 Expected headers include `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, and `Strict-Transport-Security`, and no `X-Powered-By`.
+
+## Disabling
+
+`SECURITY_HEADERS_ENABLED=false` skips the Helmet middleware, for deployments where a proxy already sets these headers. The default is on. `X-Powered-By` stays disabled either way.

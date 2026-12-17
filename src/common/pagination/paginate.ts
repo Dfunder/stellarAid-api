@@ -121,3 +121,45 @@ export function toPage<T>(
 export function takeForPage(request: PageRequest): number {
   return request.limit + 1;
 }
+
+export interface PageQuery {
+  page?: number;
+  limit?: number;
+}
+
+export interface PageMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+/**
+ * Page-number style input, for callers that do not use `limit`/`offset`.
+ * Clamps untrusted page/limit input to safe values.
+ */
+export function normalizePageQuery(q: PageQuery = {}): {
+  page: number;
+  limit: number;
+  skip: number;
+} {
+  const page = Math.max(1, Math.floor(Number(q.page)) || 1);
+  const limit = Math.min(
+    MAX_PAGE_SIZE,
+    Math.max(1, Math.floor(Number(q.limit)) || DEFAULT_PAGE_SIZE),
+  );
+  return { page, limit, skip: (page - 1) * limit };
+}
+
+export function buildPageMeta(
+  total: number,
+  page: number,
+  limit: number,
+): PageMeta {
+  return {
+    page,
+    limit,
+    total,
+    totalPages: Math.max(1, Math.ceil(total / limit)),
+  };
+}

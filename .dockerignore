@@ -8,3 +8,12 @@ coverage
 *.md
 Dockerfile*
 docker-compose*.yml
+test
+coverage
+docs
+.husky
+.vscode
+.nvmrc
+*.tsbuildinfo
+tmp
+.DS_Store

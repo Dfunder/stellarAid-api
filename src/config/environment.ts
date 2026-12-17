@@ -153,6 +153,13 @@ export const environmentSchema = z
       .optional(),
   })
   .superRefine((env, ctx) => {
+    if (env.REDIS_ENABLED === 'true' && !env.REDIS_URL) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['REDIS_URL'],
+        message: 'REDIS_URL is required when REDIS_ENABLED is true.',
+      });
+    }
     if (env.NODE_ENV === 'production' && !env.DATABASE_URL) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

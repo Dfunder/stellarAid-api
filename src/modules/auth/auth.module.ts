@@ -1,4 +1,5 @@
 import { Body, Controller, Injectable, Module, NotImplementedException, Post } from '@nestjs/common';
+import { ApiNotImplementedResponse } from '@nestjs/swagger';
 import {
   ApiBody,
   ApiOperation,
@@ -43,6 +44,7 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Post('register')
+  @ApiNotImplementedResponse({ description: 'Registration is not implemented yet.' })
   @ApiOperation({ summary: 'Register a user' })
   @ApiResponse({ status: 501, description: 'Registration is not implemented yet.' })
   @ApiBody({ schema: { type: 'object', properties: { email: { type: 'string' } }, required: ['email'] } })
@@ -51,6 +53,7 @@ export class AuthController {
   }
 
   @Post('wallet-login')
+  @ApiNotImplementedResponse({ description: 'Wallet login is not implemented yet.' })
   @ApiOperation({ summary: 'Log in with a wallet' })
   @ApiResponse({ status: 501, description: 'Wallet login is not implemented yet.' })
   @ApiBody({ schema: { type: 'object', properties: { publicKey: { type: 'string' }, signature: { type: 'string' } }, required: ['publicKey', 'signature'] } })

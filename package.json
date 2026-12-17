@@ -14,6 +14,8 @@
     "start:prod": "node dist/main",
     "db:migrate": "node scripts/prisma-command.js migrate deploy",
     "db:seed": "node scripts/prisma-command.js db seed",
+    "prisma:migrate": "node scripts/prisma-command.js migrate deploy",
+    "prisma:seed": "node scripts/prisma-command.js db seed",
     "perf:smoke": "node scripts/perf-smoke.js",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "security:audit": "npm audit --audit-level=high --omit=dev",

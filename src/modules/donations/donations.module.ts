@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Injectable, Module, NotImplementedException, Post } from '@nestjs/common';
+import { ApiNotImplementedResponse } from '@nestjs/swagger';
 import {
   ApiBody,
   ApiOperation,
@@ -30,6 +31,7 @@ export class DonationsController {
   constructor(private readonly donations: DonationsService) {}
 
   @Post()
+  @ApiNotImplementedResponse({ description: 'Donation tracking is not implemented yet.' })
   @ApiOperation({ summary: 'Create a donation' })
   @ApiResponse({ status: 501, description: 'Donation tracking is not implemented yet.' })
   @ApiBody({ schema: { type: 'object', properties: { campaignId: { type: 'string' }, amount: { type: 'string' }, assetCode: { type: 'string' } }, required: ['campaignId', 'amount'] } })
@@ -38,6 +40,7 @@ export class DonationsController {
   }
 
   @Get()
+  @ApiNotImplementedResponse({ description: 'Donation listing is not implemented yet.' })
   @ApiOperation({ summary: 'List donations' })
   @ApiResponse({ status: 501, description: 'Donation listing is not implemented yet.' })
   findAll() {

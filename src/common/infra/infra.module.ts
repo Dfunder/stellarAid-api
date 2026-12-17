@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import type { NextFunction, Request, Response } from 'express';
+import { RequestLoggerMiddleware } from '../http/app-http.extras';
 import { getAppIdentity } from '../../config/app-identity';
 
 /** #1108: propagate or generate X-Request-Id and echo it on the response. */
@@ -68,6 +69,6 @@ export class RedisConfigService {
 })
 export class InfraModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
-    consumer.apply(RequestIdMiddleware).forRoutes('*');
+    consumer.apply(RequestIdMiddleware, RequestLoggerMiddleware).forRoutes('*');
   }
 }

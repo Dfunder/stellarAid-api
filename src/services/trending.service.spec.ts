@@ -24,6 +24,32 @@ describe('TrendingService', () => {
     ).toEqual({ score: 4, updatedAt: HOUR_MS });
   });
 
+  it('takes the decay rate from the validated environment', () => {
+    const original = process.env.TRENDING_DECAY_RATE_PER_HOUR;
+    try {
+      process.env.TRENDING_DECAY_RATE_PER_HOUR = '0';
+      expect(
+        new TrendingService().updateScore(
+          { score: 8, updatedAt: 0 },
+          0,
+          0,
+          HOUR_MS,
+        ).score,
+      ).toBe(8);
+
+      process.env.TRENDING_DECAY_RATE_PER_HOUR = '-1';
+      expect(() => new TrendingService()).toThrow(
+        'TRENDING_DECAY_RATE_PER_HOUR',
+      );
+    } finally {
+      if (original === undefined) {
+        delete process.env.TRENDING_DECAY_RATE_PER_HOUR;
+      } else {
+        process.env.TRENDING_DECAY_RATE_PER_HOUR = original;
+      }
+    }
+  });
+
   it('allows decay to be disabled and does not boost future-dated events', () => {
     const service = new TrendingService(0);
 

@@ -77,5 +77,6 @@ export function disablePoweredBy(app: INestApplication): void {
  */
 export function configureSecurityHeaders(app: INestApplication): void {
   disablePoweredBy(app);
+  if (process.env.SECURITY_HEADERS_ENABLED === 'false') return;
   app.use(securityHeaders);
 }

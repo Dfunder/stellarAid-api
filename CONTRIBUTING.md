@@ -126,7 +126,7 @@ Values are validated at startup by `src/config/environment.ts`. `DATABASE_URL` i
 To run database migrations, use the following command:
 
 ```bash
-npm run prisma:migrate
+npm run db:migrate
 ```
 
 ## How to Seed the Database
@@ -134,7 +134,7 @@ npm run prisma:migrate
 To seed the database, use the following command:
 
 ```bash
-npm run prisma:seed
+npm run db:seed
 ```
 
 ## Branch Naming

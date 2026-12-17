@@ -1,4 +1,10 @@
-import type { SchemaObject } from '@nestjs/swagger/dist/interfaces/open-api-spec.interface';
+interface SchemaObject {
+  type: string;
+  format?: string;
+  example?: string;
+  required?: string[];
+  properties?: Record<string, SchemaObject>;
+}
 
 /** OpenAPI shape of the health responses; `checks` only on readiness. */
 export function healthSchema(checks: string[] = []): SchemaObject {

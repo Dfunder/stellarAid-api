@@ -2,6 +2,8 @@ import {
   CallHandler, CanActivate, ExecutionContext, HttpException, HttpStatus, Injectable,
   NestInterceptor, RequestTimeoutException, UnauthorizedException,
 } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import { RATE_LIMIT_KEY, type RateLimitOptions } from './rate-limit.decorator';
 import { Observable, TimeoutError, catchError, throwError, timeout } from 'rxjs';
 
 /** #1100: fail requests that exceed REQUEST_TIMEOUT_MS (default 30s). Register via APP_INTERCEPTOR. */
@@ -40,22 +42,37 @@ export class RateLimitGuard implements CanActivate {
   private readonly hits = new Map<string, RateLimitEntry>();
   private lastSweepAt = 0;
 
+  constructor(private readonly reflector: Reflector = new Reflector()) {}
+
   canActivate(ctx: ExecutionContext): boolean {
-    const max = Number(process.env.RATE_LIMIT_MAX) || 100;
-    const windowMs = Number(process.env.RATE_LIMIT_WINDOW_MS) || 60000;
+    const handler = ctx.getHandler?.();
+    const controller = ctx.getClass?.();
+    const override =
+      handler && controller
+        ? this.reflector.getAllAndOverride<RateLimitOptions | undefined>(
+            RATE_LIMIT_KEY,
+            [handler, controller],
+          )
+        : undefined;
+    const max = override?.max ?? (Number(process.env.RATE_LIMIT_MAX) || 100);
+    const windowMs =
+      override?.windowMs ??
+      (Number(process.env.RATE_LIMIT_WINDOW_MS) || 60000);
     const request = ctx.switchToHttp().getRequest();
     // Orchestrator probes must not be throttled.
     if (typeof request.path === 'string' && request.path.includes('/health/')) {
       return true;
     }
     const ip = this.getClientIp(request);
+    // Overridden routes are counted separately from the shared default bucket.
+    const key = override ? `${ip} ${controller.name}.${handler.name}` : ip;
     const now = Date.now();
 
     this.sweep(now, windowMs);
 
-    const entry = this.hits.get(ip);
+    const entry = this.hits.get(key);
     if (!entry || entry.resetAt <= now) {
-      this.hits.set(ip, { count: 1, resetAt: now + windowMs });
+      this.hits.set(key, { count: 1, resetAt: now + windowMs });
       return true;
     }
 

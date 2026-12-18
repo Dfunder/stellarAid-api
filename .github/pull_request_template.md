@@ -16,9 +16,9 @@ Closes #
 
 <!-- Describe the checks you ran, or explain why they were not applicable. -->
 
-- [ ] `npm run lint`
-- [ ] `npm run build`
-- [ ] `npm test`
+<!-- `npm run check` runs lint, unit tests and build in one go. -->
+
+- [ ] `npm run check` (or `npm run lint`, `npm test` and `npm run build` separately)
 - [ ] `npm run test:e2e`
 
 ## Accessibility and Client Impact
@@ -38,4 +38,5 @@ Closes #
 
 - [ ] Changes are focused on the related issue
 - [ ] No unrelated files or dependencies were changed
+- [ ] Swagger/OpenAPI decorators and docs updated if any endpoint, request or response changed (N/A otherwise)
 - [ ] Documentation was updated where needed

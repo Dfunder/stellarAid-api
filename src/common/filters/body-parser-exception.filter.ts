@@ -7,6 +7,25 @@ interface BodyParserError {
   type?: string;
   status?: number;
   message?: string;
+  limit?: number;
+}
+
+/** Fixed client-facing messages, so parser input is never reflected back (#1346). */
+const MESSAGE_BY_TYPE: Record<string, string> = {
+  'entity.parse.failed': 'Malformed request body.',
+  'entity.verify.failed': 'Request body verification failed.',
+  'request.aborted': 'Request was aborted before the body was received.',
+  'request.size.invalid': 'Request body size does not match Content-Length.',
+  'entity.too.large': 'Request body is too large.',
+  'charset.unsupported': 'Unsupported request body charset.',
+  'encoding.unsupported': 'Unsupported request body encoding.',
+};
+
+export function getBodyParserMessage(error: BodyParserError): string {
+  if (error.type === 'entity.too.large' && typeof error.limit === 'number') {
+    return `Request body is too large. The limit is ${error.limit} bytes.`;
+  }
+  return MESSAGE_BY_TYPE[error.type ?? ''] ?? 'Invalid request body.';
 }
 
 /**
@@ -49,7 +68,7 @@ export class BodyParserExceptionFilter implements ExceptionFilter {
     response.status(statusCode).json({
       statusCode,
       code: errorCodeForStatus(statusCode),
-      message: exception.message ?? 'Invalid request body',
+      message: getBodyParserMessage(exception),
       ...(requestId ? { requestId } : {}),
       path: request.url,
       timestamp: new Date().toISOString(),

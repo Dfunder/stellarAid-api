@@ -6,24 +6,13 @@ import { BodyParserExceptionFilter } from './common/filters/body-parser-exceptio
 import { ERROR_CODES } from './common/filters/error-code';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { configureBodyParser } from './common/http/body-parser';
+import { acceptsJson, isDocsPath } from './common/http/request-matching';
 import { configureSecurityHeaders } from './common/security/security-headers';
 import { CORS_POLICY } from './config/cors';
 import { validateEnvironment, type Environment } from './config/environment';
 
 function mediaType(value: string | undefined): string {
   return (value?.split(';', 1)[0] ?? '').trim().toLowerCase();
-}
-
-function acceptsJson(value: string | undefined): boolean {
-  if (!value) return true;
-  return value.split(',').some((entry) => {
-    const candidate = mediaType(entry);
-    return (
-      candidate === '*/*' ||
-      candidate === 'application/json' ||
-      candidate.endsWith('+json')
-    );
-  });
 }
 
 function configureCors(app: INestApplication, env: Environment): void {
@@ -56,7 +45,7 @@ export function configureApp(
   app.use((request: Request, response: Response, next: NextFunction) => {
     const path = request.path ?? request.url;
 
-    if (!path.startsWith('/api/v1') || path.startsWith('/api/v1/docs')) {
+    if (!path.startsWith('/api/v1') || isDocsPath(path)) {
       next();
       return;
     }

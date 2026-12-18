@@ -5,6 +5,7 @@ import type {
   Response as ExpressResponse,
 } from 'express';
 import helmet from 'helmet';
+import { isDocsPath } from '../http/request-matching';
 
 /** Swagger UI is served under this path and needs a looser policy. */
 export const DOCS_PATH_PREFIX = '/api/v1/docs';
@@ -54,7 +55,7 @@ export function securityHeaders(
   next: NextFunction,
 ): void {
   const path = request.path ?? request.url;
-  const handler = path.startsWith(DOCS_PATH_PREFIX) ? docsHeaders : apiHeaders;
+  const handler = isDocsPath(path) ? docsHeaders : apiHeaders;
   handler(request, response, next);
 }
 

@@ -48,7 +48,7 @@ describe('BodyParserExceptionFilter', () => {
       expect.objectContaining({
         statusCode: HttpStatus.BAD_REQUEST,
         code: 'BAD_REQUEST',
-        message: 'Unexpected token',
+        message: 'Malformed request body.',
         path: '/api/v1/auth/register',
         timestamp: expect.any(String),
       }),
@@ -69,7 +69,7 @@ describe('BodyParserExceptionFilter', () => {
       expect.objectContaining({
         statusCode: HttpStatus.PAYLOAD_TOO_LARGE,
         code: 'PAYLOAD_TOO_LARGE',
-        message: 'request entity too large',
+        message: 'Request body is too large.',
         path: '/api/v1/campaigns',
         timestamp: expect.any(String),
       }),

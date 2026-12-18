@@ -26,7 +26,9 @@ function normalizeValidationDetails(value: unknown): ValidationDetail[] | undefi
     if (typeof item === 'string') {
       const trimmed = item.trim();
       if (!trimmed) continue;
-      const match = /^([A-Za-z_$][\w$]*)\s+(.+)$/.exec(trimmed);
+      const match =
+        /^property (.+) (should not exist)$/.exec(trimmed) ??
+        /^([A-Za-z_$][\w$]*)\s+(.+)$/.exec(trimmed);
       if (match) {
         details.push({ field: match[1], message: match[2] });
       } else {

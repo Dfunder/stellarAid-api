@@ -4,8 +4,8 @@ import {
   ApiInternalServerErrorResponse,
   ApiTooManyRequestsResponse,
   ApiUnauthorizedResponse,
+  type SchemaObject,
 } from '@nestjs/swagger';
-import type { SchemaObject } from '@nestjs/swagger/dist/interfaces/open-api-spec.interface';
 
 /** OpenAPI schema for the `{ statusCode, code, message, ... }` error envelope. */
 export function errorEnvelopeSchema(statusCode: number, code: string, message: string): SchemaObject {

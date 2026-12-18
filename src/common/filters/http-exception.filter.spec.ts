@@ -49,6 +49,20 @@ describe('HttpExceptionFilter', () => {
     expect(run(new BadRequestException(['a', 'b'])).body.message).toBe('a; b');
   });
 
+  it('distinguishes an unknown key from a field named property', () => {
+    const { body } = run(
+      new BadRequestException([
+        'property isAdmin should not exist',
+        'property must be a string',
+      ]),
+    );
+
+    expect(body.details).toEqual([
+      { field: 'isAdmin', message: 'should not exist' },
+      { field: 'property', message: 'must be a string' },
+    ]);
+  });
+
   it('hides details of unknown errors', () => {
     const { status, body } = run(new Error('secret detail'));
 

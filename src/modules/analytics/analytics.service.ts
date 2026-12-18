@@ -26,7 +26,10 @@ export class AnalyticsService {
     if (!result.success) {
       throw new BadRequestException({
         message: 'Invalid analytics event.',
-        issues: result.error.issues,
+        details: result.error.issues.map((issue) => ({
+          field: issue.path.join('.') || undefined,
+          message: issue.message,
+        })),
       });
     }
 

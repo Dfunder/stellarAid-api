@@ -55,6 +55,10 @@ Check formatting with Prettier:
 npm run format
 ```
 
+The repo's `.editorconfig` (UTF-8, LF line endings, 2-space indent, final newline)
+matches `.prettierrc`, so editors with EditorConfig support format files the same
+way before Prettier runs.
+
 Run non-mutating checks (used in CI / pre-commit):
 
 ```bash

@@ -13,6 +13,9 @@ import { resolveLocale, translate } from '@/i18n/messages';
 
 export const PASSWORD_RESET_HANDLER = 'PASSWORD_RESET_HANDLER';
 
+/** Thrown by the handler when a reset token is invalid or expired; any other error is a server failure. */
+export class InvalidPasswordResetTokenError extends Error {}
+
 /** Implemented by the auth service that owns `resetPassword()`. */
 export interface PasswordResetHandler {
   resetPassword(token: string, newPassword: string): Promise<void>;
@@ -46,7 +49,8 @@ export class PasswordResetController {
     // Body shape is enforced by ConfirmPasswordResetDto and the global ValidationPipe.
     try {
       await this.handler.resetPassword(body.token, body.password);
-    } catch {
+    } catch (error) {
+      if (!(error instanceof InvalidPasswordResetTokenError)) throw error;
       throw new BadRequestException(translate(locale, 'auth.reset.invalid'));
     }
   }

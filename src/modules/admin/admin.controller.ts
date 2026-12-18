@@ -6,11 +6,13 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { ApiStandardErrors } from '../../common/swagger/api-error-responses';
 import { AdminAuditService } from './admin-audit.service';
 import { AdminAuthGuard } from './admin-auth.guard';
 import { AdminService } from './admin.service';
 
 @ApiTags('admin')
+@ApiStandardErrors()
 @ApiBearerAuth()
 @UseGuards(AdminAuthGuard)
 @Controller('admin')

@@ -2,6 +2,7 @@ import { ApiOkResponse } from '@nestjs/swagger';
 import { Controller, Get, Injectable, Logger, NestMiddleware } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 import { getAppIdentity } from '../../config/app-identity';
+import { ApiStandardErrors } from '../swagger/api-error-responses';
 
 /** #1094: log method, URL, status and duration. No headers/bodies, so no sensitive data. */
 @Injectable()
@@ -29,6 +30,7 @@ export class RequestLoggerMiddleware implements NestMiddleware {
 }
 
 /** #1096: GET /version -> package metadata as source of truth. */
+@ApiStandardErrors()
 @Controller('version')
 export class VersionController {
   @Get()

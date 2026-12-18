@@ -2,6 +2,9 @@ import { z } from 'zod';
 
 const PORT_MESSAGE = 'PORT must be an integer between 1 and 65535.';
 
+const METRICS_PORT_MESSAGE =
+  'METRICS_PORT must be an integer between 1 and 65535.';
+
 const portSchema = z.coerce
   .number({ error: PORT_MESSAGE })
   .int(PORT_MESSAGE)
@@ -119,6 +122,12 @@ export const environmentSchema = z
     AWS_SECRET_ACCESS_KEY: nonEmptySecret('AWS_SECRET_ACCESS_KEY'),
     SWAGGER_ENABLED: z.enum(['true', 'false']).optional(),
     METRICS_ENABLED: z.enum(['true', 'false']).optional(),
+    METRICS_PORT: z.coerce
+      .number({ error: METRICS_PORT_MESSAGE })
+      .int(METRICS_PORT_MESSAGE)
+      .min(1, METRICS_PORT_MESSAGE)
+      .max(65535, METRICS_PORT_MESSAGE)
+      .optional(),
     REDIS_ENABLED: z.enum(['true', 'false']).optional(),
     SECURITY_HEADERS_ENABLED: z.enum(['true', 'false']).optional(),
     TRUST_PROXY: z
@@ -158,6 +167,13 @@ export const environmentSchema = z
         code: z.ZodIssueCode.custom,
         path: ['REDIS_URL'],
         message: 'REDIS_URL is required when REDIS_ENABLED is true.',
+      });
+    }
+    if (env.METRICS_PORT !== undefined && env.METRICS_PORT === env.PORT) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['METRICS_PORT'],
+        message: 'METRICS_PORT must differ from PORT.',
       });
     }
     if (env.NODE_ENV === 'production' && !env.DATABASE_URL) {

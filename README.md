@@ -106,6 +106,7 @@ Reflects the modules mounted in [`src/app.module.ts`](./src/app.module.ts). **Im
 | GET | `/api/v1/donations` | Stubbed | 501 |
 | POST | `/api/v1/analytics/events` | Stubbed | Validates input; 503 unless an event store is configured |
 | GET | `/api/v1/admin/analytics` | Stubbed | Always 401; no admin authentication yet |
+| GET | `/api/v1/internal/status` | Implemented | Reference `ApiKeyGuard` route; requires `x-api-key` equal to `API_KEY`, else 401 |
 | POST | `/api/v1/auth/password-reset/confirm` | Planned | Controller exists but no module mounts it |
 | GET | `/api/v1/metrics` | Implemented | Prometheus text format; 404 when `METRICS_ENABLED=false` (default off in production). `METRICS_PORT` adds a separate `GET /metrics` listener |
 | — | media upload, notifications, blockchain | Planned | Services or placeholders only; no routes mounted |

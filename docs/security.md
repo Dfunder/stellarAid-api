@@ -184,6 +184,27 @@ User-supplied file names are untrusted content too. Generate server-side storage
 - Use pipes and interceptors for redaction and error normalization so early failures still produce safe responses.
 - Treat admin, media upload, and auth endpoints as high-risk areas: require explicit roles, validate file content before storage, and audit sensitive actions.
 
+## Internal endpoints and API keys
+
+Machine-to-machine routes (jobs, internal tooling, service callbacks) must use `ApiKeyGuard` from [`src/common/security/request-protection.ts`](../src/common/security/request-protection.ts). The reference route is `GET /api/v1/internal/status` in [`internal-status.controller.ts`](../src/modules/admin/internal-status.controller.ts).
+
+```ts
+@ApiTags('internal')
+@ApiSecurity('api-key') // documents the x-api-key header in Swagger
+@UseGuards(ApiKeyGuard) // controller level: every route is protected by default
+@Controller('internal')
+export class InternalThingsController {}
+```
+
+- Callers send `x-api-key: <API_KEY>`. A missing or wrong key returns `401`; the key is compared in constant time.
+- When `API_KEY` is unset, the guard fails closed and every request returns `401`.
+- Put the guard on the controller rather than on individual handlers, so a route added later cannot be left unprotected.
+- An API key identifies a trusted service, not a user. Endpoints acting for a user or an admin need user authentication and role checks (for example `AdminAuthGuard`), not `ApiKeyGuard`.
+
+```bash
+curl -i http://localhost:3000/api/v1/internal/status -H "x-api-key: $API_KEY"
+```
+
 ## References
 
 - [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/)

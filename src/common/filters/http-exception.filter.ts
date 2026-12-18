@@ -102,9 +102,15 @@ export class HttpExceptionFilter implements ExceptionFilter {
       ? responseMessage.join('; ')
       : String(responseMessage);
     const requestId = getRequestId(request, response);
+    const explicitDetails =
+      typeof exceptionResponse === 'object' &&
+      exceptionResponse !== null &&
+      'details' in exceptionResponse
+        ? (exceptionResponse as { details: unknown }).details
+        : undefined;
     const details =
       status === HttpStatus.BAD_REQUEST
-        ? normalizeValidationDetails(responseMessage)
+        ? normalizeValidationDetails(explicitDetails ?? responseMessage)
         : undefined;
 
     response.status(status).json({

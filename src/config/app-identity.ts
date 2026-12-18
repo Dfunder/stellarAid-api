@@ -7,11 +7,22 @@ export interface AppIdentity {
   environment: string;
 }
 
-function readPackageMetadata(): { name: string; version: string } {
+interface PackageMetadata {
+  name: string;
+  version: string;
+}
+
+let cachedPackageMetadata: PackageMetadata | null = null;
+
+function readPackageMetadata(): PackageMetadata {
+  if (cachedPackageMetadata !== null) {
+    return cachedPackageMetadata;
+  }
+
   try {
     const raw = readFileSync(join(process.cwd(), 'package.json'), 'utf8');
     const parsed = JSON.parse(raw) as { name?: unknown; version?: unknown };
-    return {
+    cachedPackageMetadata = {
       name:
         typeof parsed.name === 'string' && parsed.name.length > 0
           ? parsed.name
@@ -22,8 +33,14 @@ function readPackageMetadata(): { name: string; version: string } {
           : '0.0.1',
     };
   } catch {
-    return { name: 'stellarAid-api', version: '0.0.1' };
+    cachedPackageMetadata = { name: 'stellarAid-api', version: '0.0.1' };
   }
+
+  return cachedPackageMetadata;
+}
+
+export function resetPackageMetadataCache(): void {
+  cachedPackageMetadata = null;
 }
 
 export function getAppIdentity(): AppIdentity {

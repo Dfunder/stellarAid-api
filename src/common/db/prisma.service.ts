@@ -7,6 +7,7 @@ import {
 import { validateEnvironment } from '../../config/environment';
 import {
   attachPrismaQueryLogging,
+  DEFAULT_SLOW_QUERY_MS,
   PrismaQueryEmitter,
 } from './prisma-query-logging';
 
@@ -56,11 +57,13 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     if (!env.DATABASE_URL) return;
 
     const slowQueryMs = env.PRISMA_SLOW_QUERY_MS;
-    const client = this.factory(slowQueryMs !== undefined);
-    if (slowQueryMs !== undefined) {
+    const logQueries =
+      process.env.PRISMA_QUERY_LOGGING === 'true' || slowQueryMs !== undefined;
+    const client = this.factory(logQueries);
+    if (logQueries) {
       attachPrismaQueryLogging(client, {
         enabled: true,
-        slowQueryMs,
+        slowQueryMs: slowQueryMs ?? DEFAULT_SLOW_QUERY_MS,
         logger: (message) => this.logger.warn(message),
       });
     }

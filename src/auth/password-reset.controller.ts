@@ -8,7 +8,7 @@ import {
   Post,
   Headers,
 } from '@nestjs/common';
-import { IsString, MinLength } from 'class-validator';
+import { IsNotEmpty, IsString, MinLength } from 'class-validator';
 import { resolveLocale, translate } from '@/i18n/messages';
 
 export const PASSWORD_RESET_HANDLER = 'PASSWORD_RESET_HANDLER';
@@ -19,10 +19,11 @@ export interface PasswordResetHandler {
 }
 
 export class ConfirmPasswordResetDto {
+  @IsNotEmpty({ message: translate('en', 'auth.reset.tokenRequired') })
   @IsString({ message: 'Enter a valid password reset token.' })
   token!: string;
 
-  @MinLength(8, { message: 'Password must contain at least 8 characters.' })
+  @MinLength(8, { message: translate('en', 'validation.password.minLength') })
   @IsString({ message: 'Enter a valid password.' })
   password!: string;
 }
@@ -42,16 +43,7 @@ export class PasswordResetController {
     @Headers('accept-language') acceptLanguage?: string,
   ): Promise<void> {
     const locale = resolveLocale(acceptLanguage);
-    if (typeof body?.token !== 'string' || body.token === '') {
-      throw new BadRequestException(
-        translate(locale, 'auth.reset.tokenRequired'),
-      );
-    }
-    if (typeof body.password !== 'string' || body.password.length < 8) {
-      throw new BadRequestException(
-        translate(locale, 'validation.password.minLength'),
-      );
-    }
+    // Body shape is enforced by ConfirmPasswordResetDto and the global ValidationPipe.
     try {
       await this.handler.resetPassword(body.token, body.password);
     } catch {

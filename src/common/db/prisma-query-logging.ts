@@ -17,12 +17,15 @@ export interface PrismaQueryLoggingOptions {
     logger?: (message: string) => void;
 }
 
-function resolveSlowQueryMs(value: string | undefined): number {
-    if (!value) return 250;
+/** Default slow-query threshold, used when PRISMA_SLOW_QUERY_MS is unset. */
+export const DEFAULT_SLOW_QUERY_MS = 250;
+
+export function resolveSlowQueryMs(value: string | number | undefined): number {
+    if (value === undefined || value === '') return DEFAULT_SLOW_QUERY_MS;
     const parsed = Number(value);
-    if (!Number.isInteger(parsed) || parsed < 0) {
+    if (!Number.isInteger(parsed) || parsed < 1) {
         throw new Error(
-            `Invalid PRISMA_SLOW_QUERY_MS environment variable: "${value}". Expected a non-negative integer.`,
+            `Invalid PRISMA_SLOW_QUERY_MS environment variable: "${value}". Expected a positive integer.`,
         );
     }
     return parsed;
@@ -35,8 +38,9 @@ export function attachPrismaQueryLogging(
     const enabled = options.enabled ?? process.env.PRISMA_QUERY_LOGGING === 'true';
     if (!enabled) return;
 
-    const slowQueryMs =
-        options.slowQueryMs ?? resolveSlowQueryMs(process.env.PRISMA_SLOW_QUERY_MS);
+    const slowQueryMs = resolveSlowQueryMs(
+        options.slowQueryMs ?? process.env.PRISMA_SLOW_QUERY_MS,
+    );
     const nestLogger = new Logger('Prisma');
     const logger =
         options.logger ?? ((message: string) => nestLogger.warn(message));

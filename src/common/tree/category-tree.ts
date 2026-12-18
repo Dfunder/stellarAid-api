@@ -42,6 +42,11 @@ export function buildCategoryTree(rows: CategoryRow[]): CategoryNode[] {
     }
 
     const parent = node.parentId === null ? undefined : nodes.get(node.parentId);
+    if (node.parentId !== null && parent === undefined) {
+      throw new CategoryTreeError(
+        `Category ${node.id} references missing parent ${node.parentId}`,
+      );
+    }
     if (parent === undefined) roots.push(node);
     else parent.children.push(node);
   }

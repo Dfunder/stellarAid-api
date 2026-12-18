@@ -3,6 +3,7 @@ import {
   NestInterceptor, RequestTimeoutException, UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { RATE_LIMIT_KEY, type RateLimitOptions } from './rate-limit.decorator';
 import { Observable, TimeoutError, catchError, throwError, timeout } from 'rxjs';
 
@@ -20,15 +21,34 @@ export class TimeoutInterceptor implements NestInterceptor {
   }
 }
 
-/** #1101: opt-in guard; use @UseGuards(ApiKeyGuard). Expects header `x-api-key` equal to API_KEY env. */
+/**
+ * #1101: opt-in guard for internal endpoints. Expects header `x-api-key` equal to the
+ * API_KEY env var and fails closed when API_KEY is unset.
+ *
+ * Usage (see src/modules/admin/internal-status.controller.ts for the reference route):
+ *
+ *   @ApiSecurity('api-key')
+ *   @UseGuards(ApiKeyGuard)
+ *   @Controller('internal')
+ *   export class InternalThingsController { ... }
+ */
 @Injectable()
 export class ApiKeyGuard implements CanActivate {
   canActivate(ctx: ExecutionContext): boolean {
     const expected = process.env.API_KEY;
     const given = ctx.switchToHttp().getRequest().headers?.['x-api-key'];
-    if (!expected || given !== expected) throw new UnauthorizedException('Invalid or missing API key');
+    if (!expected || typeof given !== 'string' || !safeEqual(given, expected)) {
+      throw new UnauthorizedException('Invalid or missing API key');
+    }
     return true;
   }
+}
+
+/** Constant-time comparison so response timing does not leak the key. */
+function safeEqual(a: string, b: string): boolean {
+  const left = createHash('sha256').update(a).digest();
+  const right = createHash('sha256').update(b).digest();
+  return timingSafeEqual(left, right);
 }
 
 interface RateLimitEntry {

@@ -1,9 +1,15 @@
-import { Body, Controller, Injectable, Module, NotImplementedException, Post } from '@nestjs/common';
-import { ApiNotImplementedResponse } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Injectable,
+  Module,
+  NotImplementedException,
+  Post,
+} from '@nestjs/common';
 import {
   ApiBody,
+  ApiNotImplementedResponse,
   ApiOperation,
-  ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
 import { IsEmail, IsNotEmpty, IsString, Matches } from 'class-validator';
@@ -44,19 +50,36 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Post('register')
-  @ApiNotImplementedResponse({ description: 'Registration is not implemented yet.' })
+  @ApiNotImplementedResponse({
+    description: 'Registration is not implemented yet.',
+  })
   @ApiOperation({ summary: 'Register a user' })
-  @ApiResponse({ status: 501, description: 'Registration is not implemented yet.' })
-  @ApiBody({ schema: { type: 'object', properties: { email: { type: 'string' } }, required: ['email'] } })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: { email: { type: 'string' } },
+      required: ['email'],
+    },
+  })
   register(@Body() dto: RegisterDto) {
     return this.auth.register(dto);
   }
 
   @Post('wallet-login')
-  @ApiNotImplementedResponse({ description: 'Wallet login is not implemented yet.' })
+  @ApiNotImplementedResponse({
+    description: 'Wallet login is not implemented yet.',
+  })
   @ApiOperation({ summary: 'Log in with a wallet' })
-  @ApiResponse({ status: 501, description: 'Wallet login is not implemented yet.' })
-  @ApiBody({ schema: { type: 'object', properties: { publicKey: { type: 'string' }, signature: { type: 'string' } }, required: ['publicKey', 'signature'] } })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        publicKey: { type: 'string' },
+        signature: { type: 'string' },
+      },
+      required: ['publicKey', 'signature'],
+    },
+  })
   walletLogin(@Body() dto: WalletLoginDto) {
     return this.auth.walletLogin(dto);
   }

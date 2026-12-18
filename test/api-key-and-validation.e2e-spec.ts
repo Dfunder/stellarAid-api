@@ -4,6 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src';
 import { createConfiguredApp } from './../src/bootstrap';
+import { validateEnvironment } from './../src/config/environment';
 
 describe('ApiKeyGuard and global ValidationPipe (e2e)', () => {
   const originalApiKey = process.env.API_KEY;
@@ -15,7 +16,7 @@ describe('ApiKeyGuard and global ValidationPipe (e2e)', () => {
       imports: [AppModule],
     }).compile();
 
-    app = await createConfiguredApp(() =>
+    app = await createConfiguredApp(validateEnvironment(), () =>
       moduleFixture.createNestApplication({ bodyParser: false }),
     );
     await app.init();
@@ -118,8 +119,12 @@ describe('ApiKeyGuard and global ValidationPipe (e2e)', () => {
         .send({})
         .expect(400)
         .expect(({ body }) => {
-          const fields = (body.details as { field?: string }[]).map((d) => d.field);
-          expect(fields).toEqual(expect.arrayContaining(['type', 'properties']));
+          const fields = (body.details as { field?: string }[]).map(
+            (d) => d.field,
+          );
+          expect(fields).toEqual(
+            expect.arrayContaining(['type', 'properties']),
+          );
         }));
   });
 });

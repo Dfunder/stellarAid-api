@@ -4,6 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { createConfiguredApp } from './../src/bootstrap';
+import { validateEnvironment } from './../src/config/environment';
 
 describe('Routing, docs and CORS (e2e)', () => {
   const origin = 'http://localhost:3001';
@@ -16,10 +17,12 @@ describe('Routing, docs and CORS (e2e)', () => {
     const moduleFixture = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
-    app = await createConfiguredApp(() =>
-      Promise.resolve(
-        moduleFixture.createNestApplication({ bodyParser: false }),
-      ),
+    app = await createConfiguredApp(
+      validateEnvironment(),
+      () =>
+        Promise.resolve(
+          moduleFixture.createNestApplication({ bodyParser: false }),
+        ),
     );
     await app.init();
   });

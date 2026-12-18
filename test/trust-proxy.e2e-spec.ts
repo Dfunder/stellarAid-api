@@ -2,26 +2,21 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AppModule } from './../src';
 import { configureApp } from './../src/app.setup';
+import { validateEnvironment } from './../src/config/environment';
 
 describe('trust proxy', () => {
-  const original = process.env.TRUST_PROXY;
-
-  afterEach(() => {
-    if (original === undefined) delete process.env.TRUST_PROXY;
-    else process.env.TRUST_PROXY = original;
-  });
-
   async function trustProxySetting(value?: string): Promise<unknown> {
-    if (value === undefined) delete process.env.TRUST_PROXY;
-    else process.env.TRUST_PROXY = value;
-
     const module = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
     const app: INestApplication = module.createNestApplication({
       bodyParser: false,
     });
-    configureApp(app);
+    const env = validateEnvironment({
+      ...process.env,
+      TRUST_PROXY: value,
+    });
+    configureApp(app, env);
     await app.init();
     const instance = app.getHttpAdapter().getInstance() as {
       get(setting: string): unknown;

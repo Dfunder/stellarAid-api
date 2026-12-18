@@ -9,8 +9,12 @@ import {
 
 describe('isMetricsEnabled', () => {
   it('honours an explicit METRICS_ENABLED', () => {
-    expect(isMetricsEnabled({ METRICS_ENABLED: 'true', NODE_ENV: 'production' })).toBe(true);
-    expect(isMetricsEnabled({ METRICS_ENABLED: 'false', NODE_ENV: 'development' })).toBe(false);
+    expect(
+      isMetricsEnabled({ METRICS_ENABLED: 'true', NODE_ENV: 'production' }),
+    ).toBe(true);
+    expect(
+      isMetricsEnabled({ METRICS_ENABLED: 'false', NODE_ENV: 'development' }),
+    ).toBe(false);
   });
 
   it('defaults to on, except in production', () => {
@@ -28,7 +32,9 @@ describe('MetricsService', () => {
     const body = metrics.render();
     expect(body).toMatch(/^# TYPE process_uptime_seconds gauge$/m);
     expect(body).toMatch(/^process_resident_memory_bytes \d+$/m);
-    expect(body).toMatch(/^# TYPE http_requests_total counter\nhttp_requests_total 3$/m);
+    expect(body).toMatch(
+      /^# TYPE http_requests_total counter\nhttp_requests_total 3$/m,
+    );
     expect(body.endsWith('\n')).toBe(true);
   });
 });
@@ -42,12 +48,16 @@ describe('MetricsController', () => {
 
   it('returns metrics when enabled', () => {
     process.env.METRICS_ENABLED = 'true';
-    expect(new MetricsController(new MetricsService()).get()).toContain('process_uptime_seconds');
+    expect(new MetricsController(new MetricsService()).get()).toContain(
+      'process_uptime_seconds',
+    );
   });
 
   it('returns 404 when disabled', () => {
     process.env.METRICS_ENABLED = 'false';
-    expect(() => new MetricsController(new MetricsService()).get()).toThrow(NotFoundException);
+    expect(() => new MetricsController(new MetricsService()).get()).toThrow(
+      NotFoundException,
+    );
   });
 });
 
@@ -58,7 +68,9 @@ describe('startMetricsServer', () => {
     try {
       const ok = await fetch(`http://127.0.0.1:${port}/metrics`);
       expect(ok.status).toBe(200);
-      expect(ok.headers.get('content-type')).toContain('text/plain; version=0.0.4');
+      expect(ok.headers.get('content-type')).toContain(
+        'text/plain; version=0.0.4',
+      );
       expect(await ok.text()).toContain('process_uptime_seconds');
 
       const missing = await fetch(`http://127.0.0.1:${port}/other`);

@@ -1,4 +1,7 @@
-import { BadRequestException, ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { AnalyticsService } from './analytics.service';
 import type { AnalyticsEventStore } from './analytics.service';
 
@@ -15,7 +18,9 @@ describe('AnalyticsService', () => {
   });
 
   it('persists and returns a validated event', async () => {
-    const store: AnalyticsEventStore = { record: jest.fn().mockResolvedValue(undefined) };
+    const store: AnalyticsEventStore = {
+      record: jest.fn().mockResolvedValue(undefined),
+    };
     const service = new AnalyticsService(store);
     const event = {
       type: 'donation_completed',

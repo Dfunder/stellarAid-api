@@ -1,5 +1,11 @@
 import { ApiOkResponse } from '@nestjs/swagger';
-import { Controller, Get, Injectable, Logger, NestMiddleware } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Injectable,
+  Logger,
+  NestMiddleware,
+} from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 import { getAppIdentity } from '../../config/app-identity';
 

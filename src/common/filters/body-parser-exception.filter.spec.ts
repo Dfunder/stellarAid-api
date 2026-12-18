@@ -30,8 +30,12 @@ describe('BodyParserExceptionFilter', () => {
   });
 
   it('maps body-parser statuses', () => {
-    expect(getBodyParserStatus('entity.too.large')).toBe(HttpStatus.PAYLOAD_TOO_LARGE);
-    expect(getBodyParserStatus('entity.parse.failed')).toBe(HttpStatus.BAD_REQUEST);
+    expect(getBodyParserStatus('entity.too.large')).toBe(
+      HttpStatus.PAYLOAD_TOO_LARGE,
+    );
+    expect(getBodyParserStatus('entity.parse.failed')).toBe(
+      HttpStatus.BAD_REQUEST,
+    );
   });
 
   it('returns standard envelope for malformed JSON body-parser errors', () => {

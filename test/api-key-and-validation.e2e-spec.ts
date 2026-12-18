@@ -118,8 +118,12 @@ describe('ApiKeyGuard and global ValidationPipe (e2e)', () => {
         .send({})
         .expect(400)
         .expect(({ body }) => {
-          const fields = (body.details as { field?: string }[]).map((d) => d.field);
-          expect(fields).toEqual(expect.arrayContaining(['type', 'properties']));
+          const fields = (body.details as { field?: string }[]).map(
+            (d) => d.field,
+          );
+          expect(fields).toEqual(
+            expect.arrayContaining(['type', 'properties']),
+          );
         }));
   });
 });

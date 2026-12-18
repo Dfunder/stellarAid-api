@@ -21,7 +21,9 @@ function expectTooManyRequests(guard: RateLimitGuard, ctx: ExecutionContext) {
     guard.canActivate(ctx);
   } catch (err) {
     expect(err).toBeInstanceOf(HttpException);
-    expect((err as HttpException).getStatus()).toBe(HttpStatus.TOO_MANY_REQUESTS);
+    expect((err as HttpException).getStatus()).toBe(
+      HttpStatus.TOO_MANY_REQUESTS,
+    );
     return;
   }
   throw new Error('Expected the request to be rate limited');

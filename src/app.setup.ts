@@ -77,18 +77,27 @@ export function configureApp(
 
     if (['POST', 'PUT', 'PATCH'].includes(request.method)) {
       const contentLength = request.headers['content-length'];
-      const hasContentLength = typeof contentLength === 'string' && contentLength.trim() !== '';
-      const declaredLength = hasContentLength ? Number(contentLength) : undefined;
-      const hasBodyByLength = Number.isFinite(declaredLength) ? (declaredLength as number) > 0 : false;
-      const hasTransferEncoding = request.headers['transfer-encoding'] !== undefined;
-      const hasContentType = typeof request.headers['content-type'] === 'string' && request.headers['content-type'].trim().length > 0;
+      const hasContentLength =
+        typeof contentLength === 'string' && contentLength.trim() !== '';
+      const declaredLength = hasContentLength
+        ? Number(contentLength)
+        : undefined;
+      const hasBodyByLength = Number.isFinite(declaredLength)
+        ? (declaredLength as number) > 0
+        : false;
+      const hasTransferEncoding =
+        request.headers['transfer-encoding'] !== undefined;
+      const hasContentType =
+        typeof request.headers['content-type'] === 'string' &&
+        request.headers['content-type'].trim().length > 0;
 
       // Enforce JSON content type for mutation requests that carry a body or declare a body.
       // Chunked requests without content-length are treated as having a body.
       // Requests with no content-type and no declared body are allowed for empty-body mutations.
       if (hasBodyByLength || hasTransferEncoding || hasContentType) {
         const contentType = mediaType(request.headers['content-type']);
-        const isJson = contentType === 'application/json' || contentType.endsWith('+json');
+        const isJson =
+          contentType === 'application/json' || contentType.endsWith('+json');
         if (!isJson) {
           response.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).json({
             statusCode: HttpStatus.UNSUPPORTED_MEDIA_TYPE,
@@ -122,7 +131,9 @@ export function configureApp(
       .addApiKey({ type: 'apiKey', in: 'header', name: 'x-api-key' }, 'api-key')
       .build();
     const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
-    SwaggerModule.setup('docs', app, swaggerDocument, { useGlobalPrefix: true });
+    SwaggerModule.setup('docs', app, swaggerDocument, {
+      useGlobalPrefix: true,
+    });
   }
 
   app.useGlobalPipes(

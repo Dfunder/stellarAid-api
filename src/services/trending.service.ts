@@ -17,9 +17,7 @@ function configuredDecayRate(): number {
 }
 
 export class TrendingService {
-  constructor(
-    private readonly decayRatePerHour = configuredDecayRate(),
-  ) {
+  constructor(private readonly decayRatePerHour = configuredDecayRate()) {
     if (!Number.isFinite(decayRatePerHour) || decayRatePerHour < 0) {
       throw new RangeError('Decay rate must be a finite, non-negative number.');
     }
@@ -35,7 +33,9 @@ export class TrendingService {
       throw new RangeError('Trending score state must contain finite values.');
     }
     if (!Number.isFinite(eventWeight) || eventWeight < 0) {
-      throw new RangeError('Event weight must be a finite, non-negative number.');
+      throw new RangeError(
+        'Event weight must be a finite, non-negative number.',
+      );
     }
     if (!Number.isFinite(eventAt) || !Number.isFinite(now)) {
       throw new RangeError('Event and current timestamps must be finite.');

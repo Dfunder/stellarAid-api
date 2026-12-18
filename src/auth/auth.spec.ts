@@ -17,11 +17,14 @@ describe('signed tokens', () => {
   it('round-trips and rejects wrong purpose or tampering', () => {
     const token = createSignedToken('u1', 'password-reset', 's3cret', 60, 0);
     expect(verifySignedToken(token, 'password-reset', 's3cret', 1)).toBe('u1');
-    expect(() => verifySignedToken(token, 'email-verification', 's3cret', 1))
-      .toThrow();
-    expect(() => verifySignedToken(token + 'x', 'password-reset', 's3cret', 1))
-      .toThrow();
-    expect(() => verifySignedToken(token, 'password-reset', 's3cret', 100))
-      .toThrow();
+    expect(() =>
+      verifySignedToken(token, 'email-verification', 's3cret', 1),
+    ).toThrow();
+    expect(() =>
+      verifySignedToken(token + 'x', 'password-reset', 's3cret', 1),
+    ).toThrow();
+    expect(() =>
+      verifySignedToken(token, 'password-reset', 's3cret', 100),
+    ).toThrow();
   });
 });

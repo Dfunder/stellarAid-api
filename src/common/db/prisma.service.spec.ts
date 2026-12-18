@@ -19,7 +19,7 @@ describe('PrismaService', () => {
   it('connects on init and disconnects on destroy', async () => {
     process.env.DATABASE_URL = 'postgresql://user:pw@localhost:5432/db';
     const client = fakeClient();
-    const service = new PrismaService(() => client as PrismaClientLike);
+    const service = new PrismaService(() => client);
 
     await service.onModuleInit();
     expect(client.$connect).toHaveBeenCalledTimes(1);

@@ -34,7 +34,10 @@ export class EmailService {
 }
 
 @Module({
-  providers: [{ provide: EMAIL_SENDER, useClass: StubEmailSender }, EmailService],
+  providers: [
+    { provide: EMAIL_SENDER, useClass: StubEmailSender },
+    EmailService,
+  ],
   exports: [EmailService],
 })
 export class NotificationsModule {}

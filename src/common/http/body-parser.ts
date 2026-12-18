@@ -4,7 +4,9 @@ import { validateEnvironment } from '../../config/environment';
 
 export const DEFAULT_BODY_LIMIT = '1mb';
 
-function resolveLimit(name: 'JSON_BODY_LIMIT' | 'URLENCODED_BODY_LIMIT'): string {
+function resolveLimit(
+  name: 'JSON_BODY_LIMIT' | 'URLENCODED_BODY_LIMIT',
+): string {
   const env = validateEnvironment();
   const value = env[name]?.trim();
   if (!value) return DEFAULT_BODY_LIMIT;

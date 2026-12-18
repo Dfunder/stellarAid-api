@@ -133,7 +133,13 @@ export const environmentSchema = z
     TRUST_PROXY: z
       .union([
         z.enum(['true', 'false']),
-        z.coerce.number({ error: 'TRUST_PROXY must be "true", "false", or a non-negative integer.' }).int().min(0),
+        z.coerce
+          .number({
+            error:
+              'TRUST_PROXY must be "true", "false", or a non-negative integer.',
+          })
+          .int()
+          .min(0),
       ])
       .optional(),
     REQUEST_TIMEOUT_MS: optionalPositiveInteger('REQUEST_TIMEOUT_MS'),
@@ -141,11 +147,17 @@ export const environmentSchema = z
     RATE_LIMIT_WINDOW_MS: optionalPositiveInteger('RATE_LIMIT_WINDOW_MS'),
     JSON_BODY_LIMIT: z
       .string()
-      .regex(/^\d+(?:b|kb|mb|gb)?$/i, 'JSON_BODY_LIMIT must be a positive byte size such as 1mb.')
+      .regex(
+        /^\d+(?:b|kb|mb|gb)?$/i,
+        'JSON_BODY_LIMIT must be a positive byte size such as 1mb.',
+      )
       .optional(),
     URLENCODED_BODY_LIMIT: z
       .string()
-      .regex(/^\d+(?:b|kb|mb|gb)?$/i, 'URLENCODED_BODY_LIMIT must be a positive byte size such as 1mb.')
+      .regex(
+        /^\d+(?:b|kb|mb|gb)?$/i,
+        'URLENCODED_BODY_LIMIT must be a positive byte size such as 1mb.',
+      )
       .optional(),
     PRISMA_SLOW_QUERY_MS: optionalPositiveInteger('PRISMA_SLOW_QUERY_MS'),
     REVOKED_TOKEN_RETENTION_DAYS: optionalPositiveInteger(

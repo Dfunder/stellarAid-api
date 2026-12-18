@@ -15,7 +15,12 @@ export interface ApiSuccess<T> {
 
 export interface ApiErrorBody {
   success: false;
-  error: { statusCode: number; code: string; message: string; details?: unknown };
+  error: {
+    statusCode: number;
+    code: string;
+    message: string;
+    details?: unknown;
+  };
   meta?: ApiMeta;
 }
 

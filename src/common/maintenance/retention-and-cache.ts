@@ -29,7 +29,12 @@ export function buildRetentionWhere(
   const cutoff = new Date(now.getTime() - days * 86_400_000);
   return {
     emailVerification: { createdAt: { lt: cutoff } },
-    passwordReset: { OR: [{ expiresAt: { lt: now } }, { consumedAt: { not: null, lt: cutoff } }] },
+    passwordReset: {
+      OR: [
+        { expiresAt: { lt: now } },
+        { consumedAt: { not: null, lt: cutoff } },
+      ],
+    },
     stellarNonce: { expiresAt: { lt: now } },
   };
 }
@@ -57,21 +62,34 @@ export function validatePayment(
   expected: Omit<PaymentCheck, 'createdAt'> & { intentExpiresAt: Date },
   actual: PaymentCheck,
 ): { ok: boolean; reason?: string } {
-  if (actual.destination !== expected.destination) return { ok: false, reason: 'wrong destination' };
-  if (actual.asset !== expected.asset) return { ok: false, reason: 'wrong asset' };
+  if (actual.destination !== expected.destination)
+    return { ok: false, reason: 'wrong destination' };
+  if (actual.asset !== expected.asset)
+    return { ok: false, reason: 'wrong asset' };
   const actualAmount = normalizeAmount(actual.amount);
   const expectedAmount = normalizeAmount(expected.amount);
-  if (actualAmount === null || expectedAmount === null) return { ok: false, reason: 'invalid amount' };
-  if (actualAmount !== expectedAmount) return { ok: false, reason: 'wrong amount' };
-  if (actual.memo !== expected.memo) return { ok: false, reason: 'memo mismatch' };
-  if (actual.source !== expected.source) return { ok: false, reason: 'wrong source wallet' };
-  if (actual.createdAt > expected.intentExpiresAt) return { ok: false, reason: 'intent expired' };
+  if (actualAmount === null || expectedAmount === null)
+    return { ok: false, reason: 'invalid amount' };
+  if (actualAmount !== expectedAmount)
+    return { ok: false, reason: 'wrong amount' };
+  if (actual.memo !== expected.memo)
+    return { ok: false, reason: 'memo mismatch' };
+  if (actual.source !== expected.source)
+    return { ok: false, reason: 'wrong source wallet' };
+  if (actual.createdAt > expected.intentExpiresAt)
+    return { ok: false, reason: 'intent expired' };
   return { ok: true };
 }
 
 /** #1037: declare once which cache namespaces an artwork write must invalidate. */
-export const ARTWORK_CACHE_NAMESPACES = ['artworks:list', 'search', 'marketplace'] as const;
+export const ARTWORK_CACHE_NAMESPACES = [
+  'artworks:list',
+  'search',
+  'marketplace',
+] as const;
 
-export async function invalidateArtworkCaches(invalidate: (ns: string) => Promise<unknown>): Promise<void> {
+export async function invalidateArtworkCaches(
+  invalidate: (ns: string) => Promise<unknown>,
+): Promise<void> {
   await Promise.all(ARTWORK_CACHE_NAMESPACES.map((ns) => invalidate(ns)));
 }

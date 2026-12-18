@@ -40,9 +40,7 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PrismaService.name);
   private connected: PrismaClientLike | undefined;
 
-  constructor(
-    private readonly factory: PrismaClientFactory = defaultFactory,
-  ) {}
+  constructor(private readonly factory: PrismaClientFactory = defaultFactory) {}
 
   get client(): PrismaClientLike {
     if (!this.connected) {

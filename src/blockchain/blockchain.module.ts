@@ -7,7 +7,9 @@ export interface BlockchainConfig {
   sorobanRpcUrl: string;
 }
 
-export function loadBlockchainConfig(env: NodeJS.ProcessEnv = process.env): BlockchainConfig {
+export function loadBlockchainConfig(
+  env: NodeJS.ProcessEnv = process.env,
+): BlockchainConfig {
   const network = env.STELLAR_NETWORK === 'public' ? 'public' : 'testnet';
   return {
     network,
@@ -21,11 +23,15 @@ export class BlockchainService {
   readonly config = loadBlockchainConfig();
 
   getAccount(_publicKey: string): never {
-    throw new NotImplementedException('Horizon account lookup is not implemented yet');
+    throw new NotImplementedException(
+      'Horizon account lookup is not implemented yet',
+    );
   }
 
   invokeContract(_contractId: string, _method: string): never {
-    throw new NotImplementedException('Soroban invocation is not implemented yet');
+    throw new NotImplementedException(
+      'Soroban invocation is not implemented yet',
+    );
   }
 }
 

@@ -41,7 +41,8 @@ export function buildCategoryTree(rows: CategoryRow[]): CategoryNode[] {
       throw new CategoryTreeError(`Category ${node.id} is nested too deep`);
     }
 
-    const parent = node.parentId === null ? undefined : nodes.get(node.parentId);
+    const parent =
+      node.parentId === null ? undefined : nodes.get(node.parentId);
     if (parent === undefined) roots.push(node);
     else parent.children.push(node);
   }

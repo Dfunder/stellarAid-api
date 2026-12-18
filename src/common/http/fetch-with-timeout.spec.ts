@@ -6,10 +6,7 @@ import {
 } from './fetch-with-timeout';
 
 /** A fetch that only settles when its signal aborts. */
-function hangingFetch(
-  _input: unknown,
-  init?: RequestInit,
-): Promise<Response> {
+function hangingFetch(_input: unknown, init?: RequestInit): Promise<Response> {
   return new Promise((_resolve, reject) => {
     const signal = init!.signal!;
     const fail = () => reject(signal.reason as Error);

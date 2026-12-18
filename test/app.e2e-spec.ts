@@ -76,7 +76,6 @@ describe('AppController (e2e)', () => {
   });
 
   it('returns descriptive liveness metadata', async () => {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const pkg = require('../package.json') as { version: string };
     const response = await request(app!.getHttpServer())
       .get('/api/v1/health/live')
@@ -108,7 +107,6 @@ describe('AppController (e2e)', () => {
   });
 
   it('returns service version metadata', async () => {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const pkg = require('../package.json') as { name: string; version: string };
     const response = await request(app!.getHttpServer())
       .get('/api/v1/version')
@@ -197,7 +195,6 @@ describe('AppController (e2e)', () => {
         expect(body).toBe('Hello World!');
       });
   });
-
 
   it('rejects mutation requests with JSON body but missing content-type', async () => {
     const response = await request(app!.getHttpServer())

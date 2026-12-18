@@ -7,12 +7,7 @@ describe('TrendingService', () => {
     const service = new TrendingService(Math.LN2);
 
     expect(
-      service.updateScore(
-        { score: 8, updatedAt: 0 },
-        2,
-        HOUR_MS,
-        HOUR_MS,
-      ),
+      service.updateScore({ score: 8, updatedAt: 0 }, 2, HOUR_MS, HOUR_MS),
     ).toEqual({ score: 6, updatedAt: HOUR_MS });
   });
 

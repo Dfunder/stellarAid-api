@@ -31,5 +31,5 @@ export function validateAccessClaims(
     throw new Error('Token issued-at is invalid');
   }
 
-  return { sub, exp, iat: iat as number | undefined };
+  return { sub, exp, iat: iat };
 }

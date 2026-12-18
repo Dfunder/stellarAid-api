@@ -1,11 +1,24 @@
 import {
-  CallHandler, CanActivate, ExecutionContext, HttpException, HttpStatus, Injectable,
-  NestInterceptor, RequestTimeoutException, UnauthorizedException,
+  CallHandler,
+  CanActivate,
+  ExecutionContext,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  NestInterceptor,
+  RequestTimeoutException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { RATE_LIMIT_KEY, type RateLimitOptions } from './rate-limit.decorator';
-import { Observable, TimeoutError, catchError, throwError, timeout } from 'rxjs';
+import {
+  Observable,
+  TimeoutError,
+  catchError,
+  throwError,
+  timeout,
+} from 'rxjs';
 
 /** #1100: fail requests that exceed REQUEST_TIMEOUT_MS (default 30s). Register via APP_INTERCEPTOR. */
 @Injectable()
@@ -15,7 +28,11 @@ export class TimeoutInterceptor implements NestInterceptor {
     return next.handle().pipe(
       timeout(ms),
       catchError((err) =>
-        throwError(() => (err instanceof TimeoutError ? new RequestTimeoutException('Request timed out') : err)),
+        throwError(() =>
+          err instanceof TimeoutError
+            ? new RequestTimeoutException('Request timed out')
+            : err,
+        ),
       ),
     );
   }
@@ -76,8 +93,7 @@ export class RateLimitGuard implements CanActivate {
         : undefined;
     const max = override?.max ?? (Number(process.env.RATE_LIMIT_MAX) || 100);
     const windowMs =
-      override?.windowMs ??
-      (Number(process.env.RATE_LIMIT_WINDOW_MS) || 60000);
+      override?.windowMs ?? (Number(process.env.RATE_LIMIT_WINDOW_MS) || 60000);
     const request = ctx.switchToHttp().getRequest();
     // Orchestrator probes must not be throttled.
     if (typeof request.path === 'string' && request.path.includes('/health/')) {
@@ -97,17 +113,24 @@ export class RateLimitGuard implements CanActivate {
     }
 
     if (entry.count >= max) {
-      throw new HttpException('Too many requests', HttpStatus.TOO_MANY_REQUESTS);
+      throw new HttpException(
+        'Too many requests',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
 
     entry.count += 1;
     return true;
   }
 
-  private getClientIp(request: { ip?: string; socket?: { remoteAddress?: string } }): string {
-    const ip = typeof request.ip === 'string' && request.ip.trim().length > 0
-      ? request.ip.trim()
-      : request.socket?.remoteAddress?.trim();
+  private getClientIp(request: {
+    ip?: string;
+    socket?: { remoteAddress?: string };
+  }): string {
+    const ip =
+      typeof request.ip === 'string' && request.ip.trim().length > 0
+        ? request.ip.trim()
+        : request.socket?.remoteAddress?.trim();
     return ip && ip.length > 0 ? ip : 'unknown';
   }
 

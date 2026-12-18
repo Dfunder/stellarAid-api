@@ -18,7 +18,9 @@ interface ValidationDetail {
   message: string;
 }
 
-function normalizeValidationDetails(value: unknown): ValidationDetail[] | undefined {
+function normalizeValidationDetails(
+  value: unknown,
+): ValidationDetail[] | undefined {
   if (!Array.isArray(value)) return undefined;
 
   const details: ValidationDetail[] = [];
@@ -94,7 +96,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       typeof exceptionResponse === 'object' &&
       exceptionResponse !== null &&
       'message' in exceptionResponse
-        ? (exceptionResponse as { message: unknown }).message
+        ? exceptionResponse.message
         : exception instanceof HttpException
           ? exception.message
           : 'Internal server error';

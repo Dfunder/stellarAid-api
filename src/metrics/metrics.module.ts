@@ -19,7 +19,9 @@ export const METRICS_CONTENT_TYPE = 'text/plain; version=0.0.4; charset=utf-8';
  * METRICS_ENABLED=true|false wins; when unset, metrics are on except in production
  * (same default as Swagger), so process details are not exposed publicly by accident.
  */
-export function isMetricsEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+export function isMetricsEnabled(
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
   if (env.METRICS_ENABLED !== undefined) return env.METRICS_ENABLED === 'true';
   return env.NODE_ENV !== 'production';
 }
@@ -58,7 +60,9 @@ export class HttpMetricsMiddleware implements NestMiddleware {
   use(_req: Request, res: Response, next: NextFunction): void {
     res.on('finish', () => {
       this.metrics.inc('http_requests_total');
-      this.metrics.inc(`http_responses_${Math.floor(res.statusCode / 100)}xx_total`);
+      this.metrics.inc(
+        `http_responses_${Math.floor(res.statusCode / 100)}xx_total`,
+      );
     });
     next();
   }
@@ -111,6 +115,8 @@ export function startMetricsServer(
 })
 export class MetricsModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
-    consumer.apply(HttpMetricsMiddleware).forRoutes({ path: '*path', method: RequestMethod.ALL });
+    consumer
+      .apply(HttpMetricsMiddleware)
+      .forRoutes({ path: '*path', method: RequestMethod.ALL });
   }
 }

@@ -1,5 +1,5 @@
 import {
-  CallHandler, CanActivate, ExecutionContext, HttpException, HttpStatus, Injectable,
+  CallHandler, CanActivate, ExecutionContext, HttpException, HttpStatus, Injectable, Logger,
   NestInterceptor, RequestTimeoutException, UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
@@ -7,11 +7,24 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { RATE_LIMIT_KEY, type RateLimitOptions } from './rate-limit.decorator';
 import { Observable, TimeoutError, catchError, throwError, timeout } from 'rxjs';
 
+export const DEFAULT_REQUEST_TIMEOUT_MS = 30000;
+
+/** #1349: only finite, positive values are honored; anything else falls back with a warning. */
+export function resolveRequestTimeoutMs(raw: string | undefined): number {
+  if (raw === undefined || raw.trim() === '') return DEFAULT_REQUEST_TIMEOUT_MS;
+  const ms = Number(raw);
+  if (Number.isFinite(ms) && ms > 0) return ms;
+  new Logger('TimeoutInterceptor').warn(
+    `Invalid REQUEST_TIMEOUT_MS "${raw}", using ${DEFAULT_REQUEST_TIMEOUT_MS}ms.`,
+  );
+  return DEFAULT_REQUEST_TIMEOUT_MS;
+}
+
 /** #1100: fail requests that exceed REQUEST_TIMEOUT_MS (default 30s). Register via APP_INTERCEPTOR. */
 @Injectable()
 export class TimeoutInterceptor implements NestInterceptor {
   intercept(_ctx: ExecutionContext, next: CallHandler): Observable<unknown> {
-    const ms = Number(process.env.REQUEST_TIMEOUT_MS) || 30000;
+    const ms = resolveRequestTimeoutMs(process.env.REQUEST_TIMEOUT_MS);
     return next.handle().pipe(
       timeout(ms),
       catchError((err) =>

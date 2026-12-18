@@ -6,7 +6,7 @@ import type {
 
 describe('getRequestId', () => {
   function request(id?: string | string[]) {
-    return { headers: { 'x-request-id': id } } as ExpressRequest;
+    return { headers: { 'x-request-id': id } } as unknown as ExpressRequest;
   }
 
   it('prefers the client ID over the response header', () => {
@@ -30,7 +30,7 @@ describe('getRequestId', () => {
   });
 
   it.each([undefined, '', 42])('ignores an unusable response ID %p', (id) => {
-    const response = { getHeader: () => id } as ExpressResponse;
+    const response = { getHeader: () => id } as unknown as ExpressResponse;
     expect(getRequestId(request(), response)).toBeUndefined();
   });
 

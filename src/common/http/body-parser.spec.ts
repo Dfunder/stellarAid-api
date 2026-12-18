@@ -2,7 +2,8 @@ import { INestApplication } from '@nestjs/common';
 import { configureBodyParser } from './body-parser';
 
 describe('configureBodyParser', () => {
-  const originalEnv = { ...process.env };
+  const originalJsonBodyLimit = process.env.JSON_BODY_LIMIT;
+  const originalUrlencodedBodyLimit = process.env.URLENCODED_BODY_LIMIT;
   const use = jest.fn();
   const app = { use } as unknown as INestApplication;
 
@@ -12,8 +13,12 @@ describe('configureBodyParser', () => {
     use.mockClear();
   });
 
-  afterAll(() => {
-    process.env = originalEnv;
+  afterEach(() => {
+    if (originalJsonBodyLimit === undefined) delete process.env.JSON_BODY_LIMIT;
+    else process.env.JSON_BODY_LIMIT = originalJsonBodyLimit;
+    if (originalUrlencodedBodyLimit === undefined)
+      delete process.env.URLENCODED_BODY_LIMIT;
+    else process.env.URLENCODED_BODY_LIMIT = originalUrlencodedBodyLimit;
   });
 
   it('installs both parsers with the default limit', () => {

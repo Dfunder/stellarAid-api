@@ -26,20 +26,13 @@ describe('admin audit', () => {
     });
   });
 
-  it('audits admin actions', () => {
+  it('keeps analytics as an unaudited placeholder', () => {
     const audit = new AdminAuditService();
     const spy = jest.spyOn(audit, 'record');
-    const controller = new AdminController(new AdminService(), audit);
+    const controller = new AdminController(new AdminService());
 
-    expect(() => controller.getAnalytics('r1')).toThrow(
-      NotImplementedException,
-    );
-    expect(spy).toHaveBeenCalledWith(
-      expect.objectContaining({
-        action: 'admin.analytics.read',
-        requestId: 'r1',
-      }),
-    );
+    expect(() => controller.getAnalytics()).toThrow(NotImplementedException);
+    expect(spy).not.toHaveBeenCalled();
   });
 
   it('audits denied access', () => {

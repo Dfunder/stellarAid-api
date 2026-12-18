@@ -39,5 +39,10 @@ model AnalyticsEvent {
   properties Json
   createdAt  DateTime           @default(now())
 
+  // Time-range scans across all event types (e.g. "last 24h of events").
+  @@index([createdAt])
+  // Per-type listings ordered/filtered by time. Apply with:
+  //   npx prisma migrate dev --name analytics_event_indexes   (local)
+  //   npm run db:migrate                                       (deploy)
   @@index([eventType, createdAt])
 }

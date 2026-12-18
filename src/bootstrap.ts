@@ -3,7 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { configureApp } from './app.setup';
 
-type AppInitializer = () => Promise<INestApplication>;
+type AppInitializer = () => INestApplication | Promise<INestApplication>;
 
 async function createNestApp(): Promise<INestApplication> {
   return NestFactory.create(AppModule, { bodyParser: false });

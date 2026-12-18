@@ -7,19 +7,22 @@ import {
   NestMiddleware,
   NestModule,
 } from '@nestjs/common';
-import { ApiOkResponse } from '@nestjs/swagger';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { validateEnvironment } from '../../config/environment';
 import { healthSchema } from './health.schema';
 import { randomUUID } from 'crypto';
-import type { NextFunction, Request, Response } from 'express';
+import type {
+  NextFunction,
+  Request as ExpressRequest,
+  Response as ExpressResponse,
+} from 'express';
 import { RequestLoggerMiddleware } from '../http/app-http.extras';
 import { getAppIdentity } from '../../config/app-identity';
 
 /** #1108: propagate or generate X-Request-Id and echo it on the response. */
 @Injectable()
 export class RequestIdMiddleware implements NestMiddleware {
-  use(req: Request, res: Response, next: NextFunction): void {
+  use(req: ExpressRequest, res: ExpressResponse, next: NextFunction): void {
     const incoming = req.headers['x-request-id'];
     const id =
       typeof incoming === 'string' && incoming ? incoming : randomUUID();

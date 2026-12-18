@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import { validateEnvironment } from '../../config/environment';
 import { configureBodyParser } from './body-parser';
 
 describe('configureBodyParser', () => {
@@ -17,25 +18,36 @@ describe('configureBodyParser', () => {
   });
 
   it('installs both parsers with the default limit', () => {
-    configureBodyParser(app);
+    configureBodyParser(app, validateEnvironment());
     expect(use).toHaveBeenCalledTimes(2);
   });
 
   it.each(['512kb', '2MB', '100'])('accepts %s', (value) => {
-    process.env.JSON_BODY_LIMIT = value;
-    expect(() => configureBodyParser(app)).not.toThrow();
+    const env = validateEnvironment({
+      ...process.env,
+      JSON_BODY_LIMIT: value,
+    });
+    expect(() => configureBodyParser(app, env)).not.toThrow();
   });
 
   it('rejects a zero limit at startup', () => {
-    process.env.JSON_BODY_LIMIT = '0mb';
-    expect(() => configureBodyParser(app)).toThrow(
+    const env = {
+      ...validateEnvironment(),
+      JSON_BODY_LIMIT: '0mb',
+    };
+    expect(() => configureBodyParser(app, env)).toThrow(
       'Invalid JSON_BODY_LIMIT environment variable',
     );
     expect(use).not.toHaveBeenCalled();
   });
 
   it('rejects a malformed limit at startup', () => {
-    process.env.URLENCODED_BODY_LIMIT = 'huge';
-    expect(() => configureBodyParser(app)).toThrow('URLENCODED_BODY_LIMIT');
+    const env = {
+      ...validateEnvironment(),
+      URLENCODED_BODY_LIMIT: 'huge',
+    };
+    expect(() => configureBodyParser(app, env)).toThrow(
+      'URLENCODED_BODY_LIMIT',
+    );
   });
 });

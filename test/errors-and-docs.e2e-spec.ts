@@ -4,6 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { createConfiguredApp } from './../src/bootstrap';
+import { validateEnvironment } from './../src/config/environment';
 
 describe('Error envelope, headers and docs (e2e)', () => {
   let app: INestApplication<App>;
@@ -12,10 +13,12 @@ describe('Error envelope, headers and docs (e2e)', () => {
     const moduleFixture = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
-    app = await createConfiguredApp(() =>
-      Promise.resolve(
-        moduleFixture.createNestApplication({ bodyParser: false }),
-      ),
+    app = await createConfiguredApp(
+      validateEnvironment(),
+      () =>
+        Promise.resolve(
+          moduleFixture.createNestApplication({ bodyParser: false }),
+        ),
     );
     await app.init();
   });
@@ -71,10 +74,12 @@ describe('Swagger disabled (e2e)', () => {
     const moduleFixture = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
-    app = await createConfiguredApp(() =>
-      Promise.resolve(
-        moduleFixture.createNestApplication({ bodyParser: false }),
-      ),
+    app = await createConfiguredApp(
+      validateEnvironment(),
+      () =>
+        Promise.resolve(
+          moduleFixture.createNestApplication({ bodyParser: false }),
+        ),
     );
     await app.init();
   });

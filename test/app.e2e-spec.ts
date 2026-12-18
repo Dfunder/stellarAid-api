@@ -4,6 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src';
 import { createConfiguredApp } from './../src/bootstrap';
+import { validateEnvironment } from './../src/config/environment';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App> | undefined;
@@ -13,7 +14,7 @@ describe('AppController (e2e)', () => {
       imports: [AppModule],
     }).compile();
 
-    app = await createConfiguredApp(() =>
+    app = await createConfiguredApp(validateEnvironment(), () =>
       moduleFixture.createNestApplication({ bodyParser: false }),
     );
     await app.init();
@@ -73,6 +74,43 @@ describe('AppController (e2e)', () => {
         },
       },
     });
+
+    const stubResponses = [
+      ['/api/v1/auth/register', 'post', 'Registration is not implemented yet.'],
+      [
+        '/api/v1/auth/wallet-login',
+        'post',
+        'Wallet login is not implemented yet.',
+      ],
+      [
+        '/api/v1/campaigns',
+        'post',
+        'Campaign creation is not implemented yet.',
+      ],
+      ['/api/v1/campaigns', 'get', 'Campaign listing is not implemented yet.'],
+      [
+        '/api/v1/campaigns/{id}',
+        'get',
+        'Campaign lookup is not implemented yet.',
+      ],
+      [
+        '/api/v1/donations',
+        'post',
+        'Donation tracking is not implemented yet.',
+      ],
+      ['/api/v1/donations', 'get', 'Donation listing is not implemented yet.'],
+    ] as const;
+
+    for (const [path, method, description] of stubResponses) {
+      const responses = response.body.paths[path][method].responses as Record<
+        string,
+        { description: string }
+      >;
+      expect(
+        Object.keys(responses).filter((status) => status === '501'),
+      ).toHaveLength(1);
+      expect(responses['501'].description).toBe(description);
+    }
   });
 
   it('returns descriptive liveness metadata', async () => {
@@ -197,7 +235,6 @@ describe('AppController (e2e)', () => {
         expect(body).toBe('Hello World!');
       });
   });
-
 
   it('rejects mutation requests with JSON body but missing content-type', async () => {
     const response = await request(app!.getHttpServer())

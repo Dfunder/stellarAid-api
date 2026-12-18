@@ -9,7 +9,7 @@ import { configureBodyParser } from './common/http/body-parser';
 import { acceptsJson, isDocsPath } from './common/http/request-matching';
 import { configureSecurityHeaders } from './common/security/security-headers';
 import { CORS_POLICY } from './config/cors';
-import { validateEnvironment, type Environment } from './config/environment';
+import type { Environment } from './config/environment';
 
 function mediaType(value: string | undefined): string {
   return (value?.split(';', 1)[0] ?? '').trim().toLowerCase();
@@ -22,8 +22,8 @@ function configureCors(app: INestApplication, env: Environment): void {
   });
 }
 
-function configureTrustProxy(app: INestApplication): void {
-  const { TRUST_PROXY } = validateEnvironment();
+function configureTrustProxy(app: INestApplication, env: Environment): void {
+  const { TRUST_PROXY } = env;
   if (TRUST_PROXY === undefined || TRUST_PROXY === 'false') return;
 
   const instance = app.getHttpAdapter().getInstance() as {
@@ -35,13 +35,13 @@ function configureTrustProxy(app: INestApplication): void {
 
 export function configureApp(
   app: INestApplication,
-  env: Environment = validateEnvironment(),
+  env: Environment,
 ): INestApplication {
   configureCors(app, env);
-  configureTrustProxy(app);
+  configureTrustProxy(app, env);
   app.use(apiVersionHeader);
   configureSecurityHeaders(app);
-  configureBodyParser(app);
+  configureBodyParser(app, env);
   app.use((request: Request, response: Response, next: NextFunction) => {
     const path = request.path ?? request.url;
 
@@ -66,18 +66,27 @@ export function configureApp(
 
     if (['POST', 'PUT', 'PATCH'].includes(request.method)) {
       const contentLength = request.headers['content-length'];
-      const hasContentLength = typeof contentLength === 'string' && contentLength.trim() !== '';
-      const declaredLength = hasContentLength ? Number(contentLength) : undefined;
-      const hasBodyByLength = Number.isFinite(declaredLength) ? (declaredLength as number) > 0 : false;
-      const hasTransferEncoding = request.headers['transfer-encoding'] !== undefined;
-      const hasContentType = typeof request.headers['content-type'] === 'string' && request.headers['content-type'].trim().length > 0;
+      const hasContentLength =
+        typeof contentLength === 'string' && contentLength.trim() !== '';
+      const declaredLength = hasContentLength
+        ? Number(contentLength)
+        : undefined;
+      const hasBodyByLength = Number.isFinite(declaredLength)
+        ? (declaredLength as number) > 0
+        : false;
+      const hasTransferEncoding =
+        request.headers['transfer-encoding'] !== undefined;
+      const hasContentType =
+        typeof request.headers['content-type'] === 'string' &&
+        request.headers['content-type'].trim().length > 0;
 
       // Enforce JSON content type for mutation requests that carry a body or declare a body.
       // Chunked requests without content-length are treated as having a body.
       // Requests with no content-type and no declared body are allowed for empty-body mutations.
       if (hasBodyByLength || hasTransferEncoding || hasContentType) {
         const contentType = mediaType(request.headers['content-type']);
-        const isJson = contentType === 'application/json' || contentType.endsWith('+json');
+        const isJson =
+          contentType === 'application/json' || contentType.endsWith('+json');
         if (!isJson) {
           response.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).json({
             statusCode: HttpStatus.UNSUPPORTED_MEDIA_TYPE,
@@ -111,7 +120,9 @@ export function configureApp(
       .addApiKey({ type: 'apiKey', in: 'header', name: 'x-api-key' }, 'api-key')
       .build();
     const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
-    SwaggerModule.setup('docs', app, swaggerDocument, { useGlobalPrefix: true });
+    SwaggerModule.setup('docs', app, swaggerDocument, {
+      useGlobalPrefix: true,
+    });
   }
 
   app.useGlobalPipes(

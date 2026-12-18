@@ -1,11 +1,13 @@
 import type { INestApplication } from '@nestjs/common';
 import { json, urlencoded } from 'express';
-import { validateEnvironment } from '../../config/environment';
+import type { Environment } from '../../config/environment';
 
 export const DEFAULT_BODY_LIMIT = '1mb';
 
-function resolveLimit(name: 'JSON_BODY_LIMIT' | 'URLENCODED_BODY_LIMIT'): string {
-  const env = validateEnvironment();
+function resolveLimit(
+  name: 'JSON_BODY_LIMIT' | 'URLENCODED_BODY_LIMIT',
+  env: Environment,
+): string {
   const value = env[name]?.trim();
   if (!value) return DEFAULT_BODY_LIMIT;
 
@@ -19,9 +21,12 @@ function resolveLimit(name: 'JSON_BODY_LIMIT' | 'URLENCODED_BODY_LIMIT'): string
   return value.toLowerCase();
 }
 
-export function configureBodyParser(app: INestApplication): void {
-  const jsonLimit = resolveLimit('JSON_BODY_LIMIT');
-  const urlencodedLimit = resolveLimit('URLENCODED_BODY_LIMIT');
+export function configureBodyParser(
+  app: INestApplication,
+  env: Environment,
+): void {
+  const jsonLimit = resolveLimit('JSON_BODY_LIMIT', env);
+  const urlencodedLimit = resolveLimit('URLENCODED_BODY_LIMIT', env);
 
   app.use(json({ limit: jsonLimit }));
   app.use(

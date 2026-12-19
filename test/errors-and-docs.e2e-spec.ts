@@ -57,9 +57,53 @@ describe('Error envelope, headers and docs (e2e)', () => {
       .get('/api/v1/docs-json')
       .expect(200);
     const { paths } = response.body as { paths: Record<string, unknown> };
+    const healthExamples = [
+      [
+        'health/live',
+        {
+          status: 'ok',
+          service: 'stellarAid-api',
+          version: '0.0.1',
+          timestamp: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+      [
+        'health/ready',
+        {
+          status: 'ok',
+          service: 'stellarAid-api',
+          version: '0.0.1',
+          timestamp: '2026-01-01T00:00:00.000Z',
+          checks: { database: 'not-configured', redis: 'not-configured' },
+        },
+      ],
+    ] as const;
 
     for (const path of ['version', 'health/live', 'health/ready']) {
       expect(JSON.stringify(paths[`/api/v1/${path}`])).toContain('"example"');
+    }
+
+    for (const [path, example] of healthExamples) {
+      const operation = paths[`/api/v1/${path}`] as {
+        get: {
+          responses: Record<
+            string,
+            {
+              content?: Record<
+                string,
+                { schema?: { example?: Record<string, unknown> } }
+              >;
+            }
+          >;
+        };
+      };
+      const responses = operation.get.responses;
+      expect(
+        Object.keys(responses).filter((status) => status === '200'),
+      ).toHaveLength(1);
+      expect(
+        responses['200']?.content?.['application/json']?.schema?.example,
+      ).toMatchObject(example);
     }
   });
 });

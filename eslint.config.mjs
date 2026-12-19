@@ -1,33 +1,53 @@
-import js from '@eslint/js';
+// @ts-check
+import eslint from '@eslint/js';
+import importPlugin from 'eslint-plugin-import';
+import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
+import globals from 'globals';
 import tseslint from 'typescript-eslint';
-import prettierConfig from 'eslint-config-prettier';
 
 export default tseslint.config(
-  { ignores: ['dist/', 'coverage/', '.husky/_/'] },
-  js.configs.recommended,
-  ...tseslint.configs.recommended,
-  prettierConfig,
   {
-    // Plain CommonJS scripts, if any are added later, run under Node.
-    files: ['**/*.js', '**/*.cjs'],
+    ignores: ['eslint.config.mjs'],
+  },
+  eslint.configs.recommended,
+  ...tseslint.configs.recommendedTypeChecked,
+  eslintPluginPrettierRecommended,
+  {
     languageOptions: {
       globals: {
-        require: 'readonly',
-        module: 'writable',
-        exports: 'writable',
-        process: 'readonly',
-        __dirname: 'readonly',
-        console: 'readonly',
+        ...globals.node,
+        ...globals.jest,
+      },
+      sourceType: 'commonjs',
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
       },
     },
   },
   {
-    files: ['src/**/*.ts'],
+    plugins: { import: importPlugin },
     rules: {
-      '@typescript-eslint/no-unused-vars': [
-        'error',
-        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
+      'no-duplicate-imports': 'error',
+      'no-redeclare': 'error',
+      'import/no-cycle': 'error',
+      'import/order': [
+        'warn',
+        {
+          groups: ['builtin', 'external', 'internal', ['parent', 'sibling', 'index'], 'type'],
+          'newlines-between': 'never',
+          alphabetize: { order: 'asc', caseInsensitive: true },
+        },
       ],
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-floating-promises': 'warn',
+      '@typescript-eslint/no-unsafe-argument': 'warn',
+      "prettier/prettier": ["error", { endOfLine: "auto" }],
     },
+  },
+  {
+    // Use the Nest Logger: console output bypasses structured logging.
+    files: ['src/**/*.ts'],
+    rules: { 'no-console': 'error' },
   },
 );

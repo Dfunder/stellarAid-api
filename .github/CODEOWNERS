@@ -1,0 +1,18 @@
+# CODEOWNERS: GitHub asks these owners to review pull requests that touch
+# matching paths. The last matching pattern takes precedence.
+# Keep this list in step with the project's actual maintainers.
+# Docs: https://docs.github.com/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Configuration (env validation, app config)
+/src/config/                @ayshadogo
+
+# Security: guards, rate limiting, headers, request protection
+/src/common/security/       @ayshadogo
+
+# Database schema, migrations and seed data
+/prisma/                    @ayshadogo
+
+# CI/CD workflows and repository automation
+/.github/workflows/         @ayshadogo
+/.github/dependabot.yml     @ayshadogo
+/.github/CODEOWNERS         @ayshadogo

@@ -1,83 +1,120 @@
 {
-  "author": "",
-  "dependencies": {
-    "@prisma/client": "^6.19.3",
-    "bcrypt": "^6.0.0",
-    "compression": "^1.8.2",
-    "cors": "^2.8.6",
-    "express": "^5.2.1",
-    "express-rate-limit": "^8.7.0",
-    "helmet": "^8.3.0",
-    "ioredis": "^6.0.0",
-    "jsonwebtoken": "^9.0.3",
-    "pino": "^10.3.1",
-    "pino-http": "^11.0.0",
-    "rate-limit-redis": "^6.0.1",
-    "swagger-jsdoc": "^6.3.0",
-    "swagger-ui-express": "^5.0.1",
-    "zod": "^4.6.5"
-  },
-  "description": "lumora-services backend API built with Express and TypeScript",
-  "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@types/bcrypt": "^6.0.0",
-    "@types/compression": "^1.8.1",
-    "@types/cors": "^2.8.19",
-    "@types/express": "^5.0.6",
-    "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "^26.6.2",
-    "@types/swagger-jsdoc": "^6.0.4",
-    "@types/swagger-ui-express": "^4.1.8",
-    "eslint": "^10.11.0",
-    "eslint-config-prettier": "^10.1.8",
-    "husky": "^9.1.7",
-    "lint-staged": "^17.5.1",
-    "prettier": "^3.9.9",
-    "prisma": "^6.19.3",
-    "ts-node-dev": "^2.0.0",
-    "tsc-alias": "^1.9.5",
-    "tsconfig-paths": "^4.2.0",
-    "tsx": "^4.23.15",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.70.1",
-    "vitest": "^5.0.1"
-  },
+  "name": "stellarAid-api",
+  "version": "0.0.1",
+  "description": "Backend API for StellarAid, a Stellar-based crowdfunding platform.",
+  "author": "StellarAid Contributors",
+  "private": true,
+  "license": "MIT",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19.0"
   },
-  "keywords": [],
-  "license": "ISC",
+  "scripts": {
+    "build": "nest build",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "start": "nest start",
+    "start:dev": "nest start --watch",
+    "start:debug": "nest start --debug --watch",
+    "start:prod": "node dist/main",
+    "db:migrate": "node scripts/prisma-command.js migrate deploy",
+    "db:seed": "node scripts/prisma-command.js db seed",
+    "prisma:migrate": "node scripts/prisma-command.js migrate deploy",
+    "prisma:seed": "node scripts/prisma-command.js db seed",
+    "perf:smoke": "node scripts/perf-smoke.js",
+    "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
+    "security:audit": "npm audit --audit-level=high --omit=dev",
+    "security:secrets": "node scripts/check-secrets.js",
+    "security:check": "npm run security:secrets && npm run security:audit",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:cov": "jest --coverage",
+    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
+    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "lint:check": "eslint \"{src,apps,libs,test}/**/*.ts\"",
+    "check": "npm run lint:check && npm run test && npm run build",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
+    "prepare": "husky"
+  },
   "lint-staged": {
-    "*.{json,md,yml,yaml}": [
+    "*.{ts,js,mjs,cjs}": [
+      "eslint --fix",
       "prettier --write"
     ],
-    "src/**/*.ts": [
-      "eslint --fix",
+    "*.{json,md,yml,yaml}": [
       "prettier --write"
     ]
   },
-  "main": "dist/index.js",
-  "name": "lumora-services",
+  "dependencies": {
+    "@nestjs/common": "^11.0.1",
+    "@nestjs/core": "^11.0.1",
+    "@nestjs/platform-express": "^11.0.1",
+    "@nestjs/swagger": "^11.0.3",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.4",
+    "helmet": "^8.3.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.2.0",
+    "@eslint/js": "^9.18.0",
+    "@nestjs/cli": "^11.0.0",
+    "@nestjs/schematics": "^11.0.0",
+    "@nestjs/testing": "^11.0.1",
+    "@types/express": "^5.0.0",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.0.0",
+    "@types/supertest": "^7.0.0",
+    "eslint": "^9.18.0",
+    "eslint-config-prettier": "^10.0.1",
+    "eslint-plugin-import": "^2.31.0",
+    "eslint-plugin-prettier": "^5.2.2",
+    "globals": "^17.0.0",
+    "jest": "^30.0.0",
+    "prettier": "^3.4.2",
+    "source-map-support": "^0.5.21",
+    "supertest": "^7.0.0",
+    "ts-jest": "^29.2.5",
+    "ts-loader": "^9.5.2",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.20.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.5.2"
+  },
   "prisma": {
-    "seed": "tsx prisma/seed.ts"
+    "seed": "node prisma/seed.js"
   },
-  "repository": {
-    "type": "git",
-    "url": "git@github-ahmadogo:ahmadogo/stellarAid-api.git"
-  },
-  "scripts": {
-    "build": "tsc && tsc-alias",
-    "dev": "ts-node-dev --respawn --transpile-only -r tsconfig-paths/register src/index.ts",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "prepare": "husky",
-    "start": "node dist/index.js",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
-  },
-  "type": "commonjs",
-  "version": "0.1.0"
+  "jest": {
+    "moduleFileExtensions": [
+      "js",
+      "json",
+      "ts"
+    ],
+    "rootDir": "src",
+    "moduleNameMapper": {
+      "^@/(.*)$": "<rootDir>/$1"
+    },
+    "testRegex": ".*\\.spec\\.ts$",
+    "transform": {
+      "^.+\\.(t|j)s$": "ts-jest"
+    },
+    "collectCoverageFrom": [
+      "**/*.(t|j)s"
+    ],
+    "coverageDirectory": "../coverage",
+    "testEnvironment": "node",
+    "clearMocks": true,
+    "restoreMocks": true,
+    "coverageThreshold": {
+      "global": {
+        "statements": 5,
+        "branches": 3,
+        "functions": 10,
+        "lines": 5
+      }
+    }
+  }
 }

@@ -1,52 +1,36 @@
-# Local development database(s).
-#
-# `docker compose up` starts PostgreSQL on 5432 with a named volume and a
-# health check. `postgres-test` is an isolated instance for CI/test runs.
-#
-# Start just the main DB:
-#   docker compose up -d postgres
-# Start everything:
-#   docker compose up -d
-
+# Local development dependencies scaffold (PostgreSQL + Redis), per README roadmap.
+# Development-only defaults; override credentials through the environment.
+# Usage: docker compose up -d
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: lumora-postgres
-    restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: lumora
+      POSTGRES_USER: ${POSTGRES_USER:-stellaraid}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-stellaraid}
+      POSTGRES_DB: ${POSTGRES_DB:-stellaraid}
     ports:
-      - '5432:5432'
+      - "5432:5432"
     volumes:
-      - lumora_pgdata:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U postgres -d lumora']
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-stellaraid} -d $${POSTGRES_DB:-stellaraid}"]
+      interval: 10s
       timeout: 5s
-      retries: 10
-      start_period: 10s
+      retries: 5
+      start_period: 5s
 
-  postgres-test:
-    image: postgres:16-alpine
-    container_name: lumora-postgres-test
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: lumora_test
+  redis:
+    image: redis:7-alpine
     ports:
-      - '5433:5432'
+      - "6379:6379"
     volumes:
-      - lumora_test_pgdata:/var/lib/postgresql/data
+      - redis_data:/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U postgres -d lumora_test']
-      interval: 5s
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
       timeout: 5s
-      retries: 10
-      start_period: 10s
+      retries: 5
 
 volumes:
-  lumora_pgdata:
-  lumora_test_pgdata:
+  postgres_data:
+  redis_data:

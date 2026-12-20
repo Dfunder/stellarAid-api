@@ -1,13 +1,19 @@
 interface SchemaObject {
   type: string;
   format?: string;
-  example?: string;
+  example?: string | Record<string, unknown>;
   required?: string[];
   properties?: Record<string, SchemaObject>;
 }
 
 /** OpenAPI shape of the health responses; `checks` only on readiness. */
 export function healthSchema(checks: string[] = []): SchemaObject {
+  const example: Record<string, unknown> = {
+    status: 'ok',
+    service: 'stellarAid-api',
+    version: '0.0.1',
+    timestamp: '2026-01-01T00:00:00.000Z',
+  };
   const properties: Record<string, SchemaObject> = {
     status: { type: 'string', example: 'ok' },
     service: { type: 'string', example: 'stellarAid-api' },
@@ -19,6 +25,9 @@ export function healthSchema(checks: string[] = []): SchemaObject {
     },
   };
   if (checks.length > 0) {
+    example.checks = Object.fromEntries(
+      checks.map((name) => [name, 'not-configured']),
+    );
     properties.checks = {
       type: 'object',
       required: checks,
@@ -30,5 +39,10 @@ export function healthSchema(checks: string[] = []): SchemaObject {
       ),
     };
   }
-  return { type: 'object', required: Object.keys(properties), properties };
+  return {
+    type: 'object',
+    required: Object.keys(properties),
+    properties,
+    example,
+  };
 }

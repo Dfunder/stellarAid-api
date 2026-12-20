@@ -37,17 +37,6 @@ export class RequestIdMiddleware implements NestMiddleware {
 @Controller('health')
 export class HealthController {
   @Get('live')
-  @ApiOkResponse({
-    schema: {
-      type: 'object',
-      example: {
-        status: 'ok',
-        service: 'stellarAid-api',
-        version: '0.0.1',
-        timestamp: '2026-01-01T00:00:00.000Z',
-      },
-    },
-  })
   @ApiOperation({ summary: 'Liveness probe' })
   @ApiOkResponse({ schema: healthSchema() })
   live() {
@@ -61,18 +50,6 @@ export class HealthController {
   }
 
   @Get('ready')
-  @ApiOkResponse({
-    schema: {
-      type: 'object',
-      example: {
-        status: 'ok',
-        service: 'stellarAid-api',
-        version: '0.0.1',
-        timestamp: '2026-01-01T00:00:00.000Z',
-        checks: { database: 'not-configured', redis: 'not-configured' },
-      },
-    },
-  })
   @ApiOperation({ summary: 'Readiness probe' })
   @ApiOkResponse({ schema: healthSchema(['database', 'redis']) })
   ready() {

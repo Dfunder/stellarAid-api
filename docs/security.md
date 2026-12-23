@@ -47,6 +47,7 @@ Wallet and email-verification flows must treat nonces as single-use authenticati
 - Store only a hash of the nonce when the plaintext is not needed after issuance.
 - Apply a short expiry, bind each nonce to its purpose and wallet address or email address, and delete it atomically on successful verification.
 - Never log nonces, include them in URLs that are persisted by proxies, or reuse them across flows.
+- Deliver password-reset tokens in the URL fragment (`#token=...`) rather than a query string (`?token=...`), and submit them in the `POST /api/v1/auth/password-reset/confirm` request body. URL fragments are not sent in HTTP requests or recorded in proxy/access logs, and `Referrer-Policy: no-referrer` prevents referrer leakage.
 
 ## Secret storage and rotation
 
